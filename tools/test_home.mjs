@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// test_home.mjs: the stone that is the home (/, /v3/stone.js) does what the studies it was assembled from were held to.
+// test_home.mjs: the home (/, /v4/stone.js: the stone, and since 23 Nov the working beneath it, /v4/work.js) does what the studies it was assembled from were held to.
 // Its own readers, kept apart from the page; the load-bearing parts of the studies' checks are carried over whole, each in its own scope:
 //   the page:   the full meta set, Analytics, JSON-LD, /track.js and the four events it counts; the noscript copy pinned to IDEAS, its poem and
-//               photograph the site's own; no instruction text, no study switch, no tune panel; every dial in v3/defaults.json read; the
-//               old home at /v2/ with its wall; the home's copies of the studies' code and data are the studies' (v3/build.mjs --check)
+//               photograph the site's own; no instruction text, no study switch, no tune panel; every dial in v4/defaults.json read; the
+//               old home at /v2/ with its wall; the home's copies of the studies' code and data are the studies' (v4/build.mjs --check)
 //   37 (node):  every segment is in its source on the site, word for word; 77 photographs x 3 poems dealt on 33's cut: every facet yields,
 //               none shares, every basis recounted, no commentary; the check's own readers reject what they exist to reject
 //   38:         every photograph's month and year recounted from its own EXIF; the About's years hold a row for each
@@ -13,26 +13,24 @@
 //     the stone is pick.js's pair; the first screen loads without segments.json or more than one photograph's regions;
 //     35 line: its readings are the sky's own and resolve into weather.js's sentence; 36 c: tapping it opens 34 b's chain, the readings
 //       come back and light where the chain reads them; 34: every count, measure, reading and label in the chain recounted in Node;
-//     every drawn facet yields (six the ideas, one the date, one the title, the rest a door chosen by a piece of his work, the piece verbatim
-//       in its source, its basis recounted at the region it sits on);
-//     the doors (12 Nov): every facet that is not an idea, the title or the date, tapped once from rest, crosses to exactly its plan's pair,
-//       and nothing of its piece is on the page, before or through the crossing; the rest state is d25ea66's, pixel for pixel;
+//     every drawn facet yields (six the ideas, one the date, the rest his work, verbatim, its basis recounted at the region it sits on);
+//     words of any length at any facet keep clear of the poem, the name and the caption (30's and 37's worst case);
 //     41 b, 42 a: each of the six ideas behind the facet its meaning puts it on, nothing named at rest, only its hue (154 worlds x five screens,
 //       fresh and crossed, recounted); a tap opens this world first and largest, every sentence recounted here word for word for 158 worlds and
 //       under every state a visitor can reach (daytime, no sky, the archive's day, where he is unknown, a source that failed, another time
 //       zone), the general read live from IDEAS (a mark only the served home.js carries), the basis line, whole lines, on screen, clear of the
 //       mat and the switch, AA against the real pixels; the six hidden keys: Tab, a ring on the facet, Enter or Space, Escape;
 //     38 c: the date is the photograph's own, in a facet where it reads clear, and flies the photograph into its year in the About;
-//     39: a crossing through a door line (and, at 1440, a facet's one tap) walked frame by frame lands on the next photograph's masses cut
+//     39: a crossing through a door line (and, at 1440, a facet's last tap) walked frame by frame lands on the next photograph's masses cut
 //       as 33 counts it; reduced motion crossfades and no facet moves;
 //     the title (9 Nov): its own facet, drawn as one piece, the title underlined where main lays it; a tap on the title or on its facet opens
 //       the whole poem (poem_open, via title | facet); no seam eats a letter of it (nor of the poem): the seams drawn in a colour no photograph
 //       has, none shows inside a letter;
-//     the home reads (9 Nov): every text at rest, with each idea open and with the chain open, against the canvas
+//     the home reads (9 Nov): every text at rest, with each facet tapped, with each idea open and with the chain open, against the canvas
 //       pixels behind it (the stone without the poem's words, any ground and panel included): WCAG AA for 98% of them, 11px and up (the chain's
 //       sizes are its own: reported);
 //     no system name, no instruction, nothing counts down, no console error.
-// Run: node tools/test_home.mjs [--shots DIR]   (ONLY_VP=desk,phone,side · PAIRS=26 · STATIC=0 · CARDS=only (43 c's card alone) to narrow). Non-zero exit on any failure.
+// Run: node tools/test_home.mjs [--shots DIR]   (five slices at once, about 3½ minutes; NO_SHARD=1 for one process · PART=sweep|desk|phone|side|states for one slice · ONLY_VP=desk,phone,side · PAIRS=26 · STATIC=0 · CARDS=only (43 c's card alone) to narrow). Non-zero exit on any failure.
 import { spawn, spawnSync } from 'node:child_process'
 import { readFileSync, readdirSync, existsSync, writeFileSync, mkdirSync, statSync, createReadStream, mkdtempSync, rmSync } from 'node:fs'
 import http from 'node:http'
@@ -45,6 +43,30 @@ import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '..')
+
+/* The Chrome phase is one long walk of real-time animations (about 13 minutes in one page), so run its five independent slices as five
+   processes at once, each its own server, Chrome and profile, and merge what they print. PART picks a slice (see ALL_VP below); with no PART
+   and none of the narrowing switches this process is the parent: it starts the slices, prints each ok / FAIL line once (the node phase runs in
+   every slice, so its lines repeat), counts them, and prints the one PASS or FAIL line. NO_SHARD=1 runs it all in one process, as before. */
+const ALL_SIZES = '1440x900, 390x844, 844x390'
+const NARROW = ['ONLY_VP', 'SWEEP', 'CARDS', 'STATIC', 'PAIRS', 'NO_SHARD'].some(k => process.env[k] !== undefined)
+if (!process.env.PART && !NARROW) {
+  const PARTS = ['phone', 'side', 'desk', 'sweep', 'states'], T0 = Date.now(), outs = {}, codes = {}
+  await Promise.all(PARTS.map((part, i) => new Promise(done => { setTimeout(() => { // staggered: each finds its own free devtools port
+    const kid = spawn(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2)], { env: { ...process.env, PART: part, QUIET: '' }, stdio: ['ignore', 'pipe', 'pipe'] })
+    let o = ''; kid.stdout.on('data', d => { o += d }); kid.stderr.on('data', d => { o += d })
+    kid.on('exit', c => { outs[part] = o; codes[part] = c; done() }) }, i * 700) })))
+  const seen = new Set(), counts = { loads: 0, drawn: 0, probes: 0, crossings: 0 }; let oks = 0, fails = 0, weight8 = ''
+  for (const part of PARTS) for (const line of outs[part].split('\n')) {
+    const m = line.match(/^@@SHARD (.*)$/); if (m) { const c = JSON.parse(m[1]); for (const k of Object.keys(counts)) counts[k] += c[k]; if (c.w8) weight8 = c.w8; continue }
+    if (/^(PASS|FAIL) the home: /.test(line) || !line.trim()) continue
+    const once = /^(ok|FAIL) /.test(line) || /^(note|     )/.test(line); if (once) { if (seen.has(line)) continue; seen.add(line) }
+    if (line.startsWith('ok ')) { oks++; if (process.env.QUIET) continue } else if (line.startsWith('FAIL ')) fails++
+    console.log(line) }
+  for (const part of PARTS) if (codes[part] !== 0 && !outs[part].includes('FAIL ')) { fails++; console.log(`FAIL the ${part} slice exited ${codes[part]} without a result: ${outs[part].slice(-300)}`) }
+  console.log(fails ? `FAIL the home: ${fails} of ${oks + fails} checks failed` : `PASS the home: ${oks} checks in ${counts.loads} loads at ${ALL_SIZES}: every facet yields (${counts.drawn} drawn), ${counts.probes} worst-case words placed clear, ${counts.crossings} crossings walked frame by frame onto the next masses cut, the line and the chain recounted, the six ideas opened on this world and the years reached${weight8} (${Math.round((Date.now() - T0) / 1000)}s, five slices at once)`)
+  process.exit(fails ? 1 : 0)
+}
 /* 43 c's pixels: Chrome's screenshots decoded here (8-bit RGB or RGBA, not interlaced), contrast by WCAG, and two shots compared */
 function png(buf) {
   let p = 8, w = 0, h = 0, ct = 0; const idat = []
@@ -71,9 +93,9 @@ const read = f => readFileSync(path.join(ROOT, f), 'utf8'), J = f => JSON.parse(
 const t0 = Date.now()
 const require = createRequire(import.meta.url)
 const live = new Set(readdirSync(path.join(ROOT, 'poems')).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5)))
-const DEF = J('v3/defaults.json'), DATA = J('v2/data.json')
-const REGIONS = Object.fromEntries(readdirSync(path.join(ROOT, 'v3/regions')).map(f => { const j = J('v3/regions/' + f); return [j.src, j.photo] }))
-const page = read('index.html'), stoneJs = read('v3/stone.js'), stoneCss = read('v3/stone.css'), trackJs = read('track.js'), homeJs = read('v2/home.js')
+const DEF = J('v4/defaults.json'), DATA = J('v2/data.json')
+const REGIONS = Object.fromEntries(readdirSync(path.join(ROOT, 'v4/regions')).map(f => { const j = J('v4/regions/' + f); return [j.src, j.photo] }))
+const page = read('index.html'), stoneJs = read('v4/stone.js'), stoneCss = read('v4/stone.css'), workJs = read('v4/work.js'), trackJs = read('track.js'), homeJs = read('v2/home.js')
 const BANNED = /day[\s-]?flow/i // the system's working name (Kahran, 2026-10-27)
 function literal(src, name) { const at = src.indexOf('var ' + name + ' = '); if (at < 0) throw new Error(name + ' not found'); const s0 = at + ('var ' + name + ' = ').length; let depth = 0, q = null
   for (let i = s0; i < src.length; i++) { const c = src[i]
@@ -84,7 +106,7 @@ const HOME_IDEAS = literal(homeJs, 'IDEAS')
 const plain = h => h.replace(/<[^>]+>/g, '').replace(/&middot;/g, '·').replace(/&rsquo;/g, '’').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
 
 /* ---------- the page and the swap ---------- */
-{ const r = spawnSync(process.execPath, ['v3/build.mjs', '--check'], { cwd: ROOT, encoding: 'utf8' })
+{ const r = spawnSync(process.execPath, ['v4/build.mjs', '--check'], { cwd: ROOT, encoding: 'utf8' })
   check(r.status === 0, `the home's copies are the studies' code and data, byte for byte (regions split per photograph): ${(r.stdout || '').trim()}`, (r.stdout + r.stderr).trim().slice(0, 300)) }
 { const head = page.slice(0, page.indexOf('</head>'))
   const meta = [['title', /<title>Kahran Singh<\/title>/], ['description', /<meta name="description" content="[^"]{40,}">/], ['canonical', /<link rel="canonical" href="https:\/\/kahransingh\.com\/">/],
@@ -96,47 +118,81 @@ const plain = h => h.replace(/<[^>]+>/g, '').replace(/&middot;/g, '·').replace(
   const miss = meta.filter(([, re]) => !re.test(page)).map(([k]) => k)
   let ld = null; try { ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(head)[1]) } catch {}
   check(!miss.length && ld && ld['@type'] === 'Person' && ld.name === 'Kahran Singh' && ld.url === 'https://kahransingh.com', `the home keeps its full meta set, the JSON-LD Person, Analytics and /track.js (${meta.length} rules)`, miss.join(', ') || JSON.stringify(ld && ld['@type'])) }
+{ // the picture a shared link to the home shows (24 Nov): a photograph with his name and a poem's title and opening, drawn by tools/share_card.mjs from the home itself
+  const card = path.join(ROOT, 'share/home.jpg'), meta = existsSync(path.join(ROOT, 'share/home.json')) ? J('share/home.json') : null, buf = existsSync(card) ? readFileSync(card) : Buffer.alloc(0)
+  let dim = null; for (let i = 2; i + 9 < buf.length && buf[i] === 0xff;) { const m = buf[i + 1], n = buf.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xc3) { dim = [buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)]; break } i += 2 + n }
+  const d0 = J('v2/data.json'), poem = meta && d0.poems.find(p => p.slug === meta.poem), photo = meta && d0.photos.find(p => p.src === meta.photo)
+  check(/<meta property="og:image" content="https:\/\/kahransingh\.com\/share\/home\.jpg">/.test(page) && /<meta name="twitter:image" content="https:\/\/kahransingh\.com\/share\/home\.jpg">/.test(page) && /og:image:width" content="1200"/.test(page) && /og:image:height" content="630"/.test(page)
+    && !!dim && dim[0] === 1200 && dim[1] === 630 && buf.length < 400 * 1024 && !!poem && !!photo && existsSync(path.join(ROOT, 'poems', meta.poem + '.html')) && meta.title === poem.title && meta.lines.length >= 1 && meta.lines.every(l => poem.stanzas.join('\n').includes(l) || l.endsWith(' …')),
+    `a shared link to the home shows share/home.jpg (1200x630, ${Math.round(buf.length / 1024)} KB): a photograph and a poem of the site's own (${meta && meta.poem}), its lines the poem's word for word`, JSON.stringify({ dim, meta }).slice(0, 300)) }
 { const nos = (page.match(/<noscript>\s*<div class="plain">([\s\S]*?)<\/noscript>/) || [])[1] || ''
   const items = [...((nos.match(/<ul class="wall-plain">([\s\S]*?)<\/ul>/) || [])[1] || '').matchAll(/<li>\s*<b>([\s\S]*?)<\/b>([\s\S]*?)<\/li>/g)].map(m => [plain(m[1]), plain(m[2])])
   check(JSON.stringify(items) === JSON.stringify(HOME_IDEAS.map(I => [I.name, I.line])), 'without script the six ideas\' lines are there, as IDEAS has them', JSON.stringify(items))
   const a0 = homeJs.indexOf('function norm'), b0 = homeJs.indexOf('/* ---------------------------------------------------------- the render', a0), { stanzasOf } = new Function(homeJs.slice(a0, b0) + '; return { stanzasOf }')()
   const slug = (/<h2><a href="\/poems\/([a-z0-9-]+)\.html">([^<]+)<\/a><\/h2>/.exec(nos) || [])[1], poem = DATA.poems.find(p => p.slug === slug)
-  const shownLines = [...nos.matchAll(/<p>([\s\S]*?)<\/p>/g)].flatMap(m => m[1].split(/<br>/)).map(plain).filter(Boolean)
+  const shownLines = [...((/<article class="poem">([\s\S]*?)<\/article>/.exec(nos) || [])[1] || '').matchAll(/<p>([\s\S]*?)<\/p>/g)].flatMap(m => m[1].split(/<br>/)).map(plain).filter(Boolean) // the poem's own lines; the working's sentence beneath is not the poem's
   const img = /<img src="([^"]+)" alt="([^"]*)"/.exec(nos), ph = img && DATA.photos.find(p => p.src === img[1])
   check(!!poem && live.has(slug) && JSON.stringify(shownLines) === JSON.stringify(stanzasOf(poem).flat().map(l => l.trim()).filter(Boolean)) && !!ph && ph.alt === img[2] && existsSync(path.join(ROOT, img[1])),
     `without script a photograph and a poem of the site's own, word for word (${slug}, ${img && img[1]})`, JSON.stringify(shownLines)) }
-{ const head = trackJs.slice(0, trackJs.indexOf('*/')), names = ['tools_open', 'year_open', 'line_open', 'crossing', 'poem_open']
+{ const head = trackJs.slice(0, trackJs.indexOf('*/')), names = ['tools_open', 'year_open', 'line_open', 'crossing', 'poem_open', 'working_open']
   const listed = names.filter(n => new RegExp('\\*\\s+' + n + '\\s').test(head)), set = Object.keys(vm.runInNewContext('(' + /var HOME_EVENTS = (\{[^}]*\})/.exec(trackJs)[1] + ')'))
-  const sent = [...new Set([...stoneJs.matchAll(/\btrack\('([a-z_]+)'/g)].map(m => m[1]))]
+  const sent = [...new Set([...stoneJs.matchAll(/\btrack\('([a-z_]+)'/g)].map(m => m[1])), ...[...workJs.matchAll(/name: '([a-z_]+)'/g)].map(m => m[1])] // the stone's, and the working's one
   check(listed.length === names.length && JSON.stringify(set.sort()) === JSON.stringify([...names].sort()) && JSON.stringify(sent.sort()) === JSON.stringify([...names].sort()),
-    `track.js lists the stone's ${names.length} events at its top and passes on only those; the stone sends exactly them`, JSON.stringify({ listed, set, sent }))
+    `track.js lists the home's ${names.length} events at its top and passes on only those; the stone and the working send exactly them`, JSON.stringify({ listed, set, sent }))
   const via = [...new Set([...stoneJs.matchAll(/track\('tools_open', \{[^}]*via: '([a-z]+)'/g)].map(m => m[1]))].sort(), doc = (/\*\s+tools_open\s.*via: ([a-z |]+) \}/.exec(head) || [])[1]
   check(!!doc && JSON.stringify(doc.split('|').map(x => x.trim()).sort()) === JSON.stringify(via), `track.js documents tools_open's via as the stone sends it: ${via.join(' | ')}`, JSON.stringify({ doc, via }))
   const pvia = [...new Set([...stoneJs.matchAll(/track\('poem_open', \{[^}]*via: '([a-z]+)'/g)].map(m => m[1]))].sort(), pdoc = (/\*\s+poem_open\s.*via: ([a-z |]+) \}/.exec(head) || [])[1]
   check(!!pdoc && JSON.stringify(pdoc.split('|').map(x => x.trim()).sort()) === JSON.stringify(pvia) && pvia.join() === 'facet,title', `track.js documents poem_open's via as the stone sends it: ${pvia.join(' | ')}`, JSON.stringify({ pdoc, pvia })) }
 { // 41 b and 42 a, in the files: the names that stood by the line are gone; every idea has its reason; IDEAS is read, never copied; here.js is not first-screen weight
-  const hereJs = read('v3/here.js'), table = /const MEANING = \[([\s\S]*?)\]\]\n/.exec(stoneJs)?.[1] || '', named = [...table.matchAll(/^\s*\['([^']+)'/gm)].map(m => m[1])
+  const hereJs = read('v4/here.js'), table = /const MEANING = \[([\s\S]*?)\]\]\n/.exec(stoneJs)?.[1] || '', named = [...table.matchAll(/^\s*\['([^']+)'/gm)].map(m => m[1])
   const W24 = HOME_IDEAS.flatMap(I => [I.name, ...I.parts, I.detail.intro, ...I.detail.tools, I.detail.boundary]).filter(t => t.length > 24), copied = W24.filter(t => [page, stoneJs, stoneCss, hereJs, JSON.stringify(DEF)].some(f => f.includes(t)))
   check(!/id="names"|#names|namesEl|showNames|namesBoxes/.test(page + stoneJs + stoneCss) && named.length === 6 && HOME_IDEAS.every(I => named.includes(I.name)) && !/\$\{px\(|' px'|" px"/.test(stoneJs) && !copied.length,
     'the six names by the where line are gone from the page, its script and its styles; 41 b gives every idea in IDEAS its reason and no other; no basis carries a pixel count; IDEAS is read live, none of its words copied', [named.join(','), ...copied.map(t => t.slice(0, 40))].join(' | '))
-  check(!/here\.js/.test(page) && /script\('\/v3\/here\.js'\)/.test(stoneJs) && /setTimeout\(\(\) => hereReady\(\), num\('why-idle-ms'/.test(stoneJs), 'here.js and what it reads are not on the first screen: the stone asks for them once it is up (why-idle-ms), or on the first tap') }
+  check(!/here\.js/.test(page) && /script\('\/v4\/here\.js'\)/.test(stoneJs) && /setTimeout\(\(\) => hereReady\(\), num\('why-idle-ms'/.test(stoneJs), 'here.js and what it reads are not on the first screen: the stone asks for them once it is up (why-idle-ms), or on the first tap') }
 { const body = page.slice(page.indexOf('<body>'), page.indexOf('<script', page.indexOf('<body>'))).replace(/<noscript>[\s\S]*?<\/noscript>/g, '').replace(/<!--[\s\S]*?-->/g, '')
   const words = body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
-  check(words === 'kahran singh about photos poems × v3 v2 v1', 'no instruction text: the page\'s own words are the name, the way out, the close mark and the version tab', words)
+  check(words === 'kahran singh poetry photography films projects lately work with me speaking archive about × v4 v3 v2 v1 How today’s photograph and poem were chosen', 'no instruction text: the page\'s own words are the name, the way out (the site\'s one list of sections), the close mark, the version tab and the strip that names the working beneath', words)
   check(!/tune\.js|\?tune/.test(page + stoneJs) && [...stoneJs.matchAll(/\bQ\.get\('([a-z]+)'\)/g)].every(m => m[1] === 'w'), 'no tune panel and no study switch on the live page: the address carries only the world')
   const unread = Object.keys(DEF).filter(k => !new RegExp(`['"\`]${k}['"\`]`).test(stoneJs) && !stoneCss.includes(`var(--${k},`))
   const css = [...stoneCss.matchAll(/var\(--([a-z0-9-]+),\s*([^)]+)\)/g)].filter(m => m[1] in DEF && Number(m[2]) !== Number(DEF[m[1]]) && m[2].trim() !== String(DEF[m[1]]))
   const own = [...stoneCss.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1].slice(2)), clash = Object.keys(DEF).filter(k => own.includes(k))
-  check(!unread.length && !css.length && !clash.length, `every one of ${Object.keys(DEF).length} dials in v3/defaults.json is read, CSS fallbacks equal it, none shadows a page variable`, [...unread, ...css.map(m => m[1] + ' fallback'), ...clash.map(k => k + ' shadows')].join(', ')) }
-{ const v2 = read('v2/index.html'), v1 = read('v1/index.html')
+  check(!unread.length && !css.length && !clash.length, `every one of ${Object.keys(DEF).length} dials in v4/defaults.json is read, CSS fallbacks equal it, none shadows a page variable`, [...unread, ...css.map(m => m[1] + ' fallback'), ...clash.map(k => k + ' shadows')].join(', ')) }
+{ // v4 (Study 47), in the files: the stone on its stage, the strip, the empty working; the working worked from the stone's own day, after the stone is up
+  const stage = (/<div id="stage">([\s\S]*?)\n<\/div>\n<img id="ph"/.exec(page) || [])[1] || '', order = [...page.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1]).filter(s => s.startsWith('/v4/') || s === '/track.js')
+  check(['<div id="app">', '<div id="keys">', '<aside id="tools"', '<p id="year">'].every(x => stage.includes(x)) && /<div class="room" aria-hidden="true"><\/div>\s*<a class="under" href="#working"><b>How today’s photograph and poem were chosen<\/b><span id="under-day"><\/span><\/a>\s*<main id="working"><\/main>/.test(page)
+    && order.join() === '/v4/today.js,/v4/cut.js,/v4/cross.js,/v4/segs.js,/v4/moment.js,/track.js,/v4/stone.js,/v4/work.js' && /<script src="\/v4\/work\.js" defer><\/script>/.test(page) && /#stage \{ position: fixed; inset: 0 0 calc\(var\(--foot-px, 64\) \* 1px\) 0; transform: translate\(0, 0\);/.test(stoneCss),
+    'v4: everything of the stone\'s that is fixed to the window is inside #stage, which ends foot-px above the window\'s foot; then the strip and the empty working; the working\'s script comes last and deferred', order.join())
+  const W24 = HOME_IDEAS.flatMap(I => [I.name, ...I.parts, I.detail.intro, ...I.detail.tools, I.detail.boundary]).filter(x => x.length > 24)
+  check(/H = innerHeight - num\('foot-px', 0\)/.test(stoneJs) && /scrollY > 4/.test(stoneJs) && /get ctx\(\) \{ return ctx \}/.test(stoneJs) && /window\.HOME\.ctx/.test(workJs) && /document\.body\.dataset\.ready === 'yes'/.test(workJs) && !/S14\.load|kahranWeather\.load|pickFor\(/.test(workJs)
+    && !/v2\/about\.html|class="letter"/.test(workJs) && !/learning Kathak|I make poems/.test(workJs + page.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '')) && !W24.some(x => workJs.includes(x)) && !/day-?flow/i.test(workJs),
+    'v4: the stone is the window less foot-px tall and takes Enter and Space only at the page\'s top; the working takes its day from the stone (HOME.ctx) once the stone is up and makes no pick of its own; none of IDEAS\' words are copied into it; the line he took out is in neither, and the working borrows no passage from the letter') }
+{ // 23 Nov, Kahran: "so people can get to the main sections without getting through back to earlier versions"
+  // 24 Nov, Kahran: "I don't like that the nav changes so completely sometimes and sometimes drops films. Like it should only have one or max two versions."
+  // One list (NAV), in two forms: a row of words (the stone, the speaking bar, the cv, /context/'s foot, a poem's end) and the standard nav of the
+  // pages that share /style.css (a column beside the page; on a phone a row along its foot). Same nine, same words, same order, everywhere.
+  const NAV = [['/poetry.html', 'poetry'], ['/photography.html', 'photography'], ['/poem-films.html', 'films'], ['/projects.html', 'projects'], ['/lately/', 'lately'], ['/working-with-me.html', 'work with me'], ['/speaking.html', 'speaking'], ['/archive.html', 'archive'], ['/about.html', 'about']]
+  const want = NAV.map(x => x.join(' ')).join(' | '), links = h => [...h.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>|<span class="nav-current"[^>]*>([^<]+)<\/span>/g)].map(m => m[3] ? NAV.find(x => x[1] === m[3]).join(' ') : m[1] + ' ' + m[2]).filter(x => !/^\/ kahran$|^\/about\.html ← About$/.test(x.replace('&larr;', '←'))).join(' | ')
+  const standard = ['poetry.html', 'photography.html', 'projects.html', 'working-with-me.html', 'archive.html', 'poem-films.html', 'wedding-celebration.html', '404.html', 'about.html', 'elopement/index.html', 'lately/index.html', 'lately/record/index.html', ...readdirSync(path.join(ROOT, 'lately')).filter(d => /^\d{4}-w\d\d$/.test(d)).map(d => 'lately/' + d + '/index.html')]
+  const navOf = (f, re) => links((re.exec(read(f)) || ['', ''])[1])
+  const off = [...standard.map(f => [f, navOf(f, /<nav>([\s\S]*?)<\/nav>/)]), ['index.html (the stone)', navOf('index.html', /<header id="mat">[\s\S]*?<nav aria-label="The rest of the site">([\s\S]*?)<\/nav>/)], ['index.html (without script)', links((/<nav aria-label="The rest of the site">([\s\S]*?)<\/nav>/.exec((page.match(/<noscript>\s*<div class="plain">([\s\S]*?)<\/noscript>/) || [])[1] || '') || ['', ''])[1])],
+    ['speaking.html', navOf('speaking.html', /<div class="nav-links">([\s\S]*?)<\/div>/)], ['cv.html', navOf('cv.html', /<nav class="cv-back"[^>]*>([\s\S]*?)<\/nav>/)], ['context/index.html', navOf('context/index.html', /<nav class="pagenav"[^>]*>([\s\S]*?)<\/nav>/)],
+    ['v4/work.js (REST)', [...(/const REST = \[([\s\S]*?)\]\]/.exec(workJs) || ['', ''])[1].matchAll(/\['(\/[^']*)', '([^']+)'/g)].map(m => m[1] + ' ' + m[2]).join(' | ')], ['poems/related.js', [...(/var sections = \[([\s\S]*?)\];/.exec(read('poems/related.js')) || ['', ''])[1].matchAll(/\['(\/[^']*)', '([^']+)'\]/g)].map(m => m[1] + ' ' + m[2]).filter(x => x !== '/ kahran').join(' | ')],
+    ['tools/weekly_record.py (NAV_LINKS)', [...(/NAV_LINKS = \(([\s\S]*?)\n\)/.exec(read('tools/weekly_record.py')) || ['', ''])[1].matchAll(/\((f?)"([^"]+)", ("?)([^")]+)"?\)/g)].map(m => (m[1] ? '/lately/' : m[2]) + ' ' + (m[3] ? m[4] : 'lately')).join(' | ')]].filter(([, got]) => got !== want)
+  const home = ['poetry.html', 'photography.html', 'projects.html', 'working-with-me.html', 'archive.html', 'poem-films.html', 'wedding-celebration.html', '404.html'].filter(f => { const h = read(f); return /href="\/v[123]\/"/.test(h) || !/<a href="\/" class="nav-name">kahran<\/a>/.test(h) || !/<a href="\/" class="mobile-header">kahran<\/a>/.test(h) })
+  const back = ['speaking.html', 'cv.html', 'context/index.html', 'poems/related.js', 'about.html'].filter(f => /href="\/v[123]\/"|\['\/v[123]\/'/.test(read(f))), gone = NAV.filter(([u]) => !existsSync(path.join(ROOT, u.endsWith('/') ? u + 'index.html' : u)))
+  check(!off.length && !home.length && !back.length && !gone.length,
+    `one nav, everywhere: the same ${NAV.length} sections, in the same words and order, on ${standard.length} pages' standard nav, the stone, the page without script, the working's last block, the speaking bar, the cv, /context/, every poem's end (related.js) and the weekly generator; each a page on disk; each page's name goes to / and none leads to an earlier version`,
+    [...off.map(([f, got]) => f + ' has: ' + got), ...home.map(f => f + ': the name does not go home'), ...back.map(f => f + ' leads to an earlier version'), ...gone.map(x => x[0] + ' is not on disk')].join(' || ').slice(0, 500)) }
+{ const v2 = read('v2/index.html'), v1 = read('v1/index.html'), v3 = read('v3/index.html')
   const ok = /id="wall-block"/.test(v2) && /id="doing-tools"/.test(v2) && /class="doing-item" data-line=/.test(v2) && /<link rel="canonical" href="https:\/\/kahransingh\.com\/v2\/">/.test(v2)
-    && /<a href="\/">v3<\/a>\s*<span class="vswitch-here" aria-current="page">v2<\/span>\s*<a href="\/v1\/">v1<\/a>/.test(v2) && /<a href="\/">v3<\/a>\s*<a href="\/v2\/">v2<\/a>\s*<span class="vswitch-here" aria-current="page">v1<\/span>/.test(v1)
-    && /<span aria-current="page">v3<\/span><a href="\/v2\/">v2<\/a><a href="\/v1\/">v1<\/a>/.test(page) && !/wall-block|doing-item|doing-tools|Right now/.test(page)
+    && /<a href="\/">v4<\/a>\s*<a href="\/v3\/">v3<\/a>\s*<span class="vswitch-here" aria-current="page">v2<\/span>\s*<a href="\/v1\/">v1<\/a>/.test(v2) && /<a href="\/">v4<\/a>\s*<a href="\/v3\/">v3<\/a>\s*<a href="\/v2\/">v2<\/a>\s*<span class="vswitch-here" aria-current="page">v1<\/span>/.test(v1)
+    && /<span aria-current="page">v4<\/span><a href="\/v3\/">v3<\/a><a href="\/v2\/">v2<\/a><a href="\/v1\/">v1<\/a>/.test(page) && !/wall-block|doing-item|doing-tools|Right now/.test(page)
+    && /<a href="\/">v4<\/a><span aria-current="page">v3<\/span><a href="\/v2\/">v2<\/a><a href="\/v1\/">v1<\/a>/.test(v3) && /<link rel="canonical" href="https:\/\/kahransingh\.com\/v3\/">/.test(v3) && /src="\/v3\/stone\.js"/.test(v3)
   const assets = [...v2.matchAll(/(?:src|href)="(\/[^"#?]+)"/g)].map(m => m[1]).filter(u => !/^\/(about|photography|poetry|context|lately|v1)\b|^\/$|^\/v2\/$/.test(u)).filter(u => !existsSync(path.join(ROOT, u)))
-  check(ok && !assets.length, 'the wall\'s home lives on at /v2/ (its wall, flow view and Right now lines, its own canonical); the tab reads v3 · v2 · v1 on all three; the stone carries none of the wall', assets.join(', ') || 'markup') }
+  check(ok && !assets.length, 'the wall\'s home lives on at /v2/ (its wall, flow view and Right now lines, its own canonical) and the stone as it was at /v3/ (its own canonical, its own files); the tab reads v4 · v3 · v2 · v1 on all four; the stone carries none of the wall', assets.join(', ') || 'markup') }
 
 /* ---------- 37, in node: the segments and the deal ---------- */
-const P37 = (() => { const S37 = require('../v3/segs.js'), CUT = require('../v3/cut.js'), YS = ['shape']
+const P37 = (() => { const S37 = require('../v4/segs.js'), CUT = require('../v4/cut.js'), YS = ['shape']
 const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', mdash: '—', ndash: '–', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', middot: '·', rarr: '→', hellip: '…' }
 const flat = s => String(s).replace(/\s+/g, ' ').trim()
 const asRead = h => flat(h.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&([a-z]+);/gi, (m, e) => NAMED[e] ?? m))
@@ -144,15 +200,15 @@ const pageCache = new Map(), pageText = f => pageCache.get(f) ?? (pageCache.set(
 const verbatim = (f, t) => !!t && pageText(f).includes(flat(t))
 const wholeWord = (text, w) => new RegExp(`(^|[^a-zà-ÿ’'])${w.replace(/[’']/g, '[’\']')}([^a-zà-ÿ’']|$)`, 'i').test(text)
 
-const data = J('v2/data.json'), SEG = J('v3/segments.json'), VOC = J('v3/doors.json').vocabs.his, KIN = J('v3/kin.json').photos, REG = REGIONS
-const CROSS = Object.fromEntries(J('studies/32/crossings.json').photos.map(p => [p.src, p])), IDEAS21 = J('v3/body/ideas.json')
+const data = J('v2/data.json'), SEG = J('v4/segments.json'), VOC = J('v4/doors.json').vocabs.his, KIN = J('v4/kin.json').photos, REG = REGIONS
+const CROSS = Object.fromEntries(J('studies/32/crossings.json').photos.map(p => [p.src, p])), IDEAS21 = J('v4/body/ideas.json')
 const home = read('v2/home.js'), a0 = home.indexOf('function norm'), b0 = home.indexOf('/* ---------------------------------------------------------- the render', a0)
 const { stanzasOf } = new Function(home.slice(a0, b0) + '; return { stanzasOf }')()
 const IDEAS = new Function(home.slice(home.indexOf('var IDEAS'), home.indexOf('];', home.indexOf('var IDEAS')) + 2) + '; return IDEAS')()
 const segBy = Object.fromEntries(SEG.segs.map(s => [s.id, s])), photoSeg = src => segBy['photo:' + src]
 const poemOf = slug => data.poems.find(p => p.slug === slug), titleOf = slug => (poemOf(slug) || {}).title
 const linesOf = slug => stanzasOf(poemOf(slug)).flat()
-const readings = {}; { let cur = null; for (const raw of read('v3/body/readings.txt').split('\n')) { if (raw.startsWith('@ ')) { cur = raw.slice(2).trim(); readings[cur] = []; continue }
+const readings = {}; { let cur = null; for (const raw of read('v4/body/readings.txt').split('\n')) { if (raw.startsWith('@ ')) { cur = raw.slice(2).trim(); readings[cur] = []; continue }
   if (!cur || !raw.trim() || raw.startsWith('#') || /^\s+note:/.test(raw)) continue; const [ph, tags] = raw.split(' | '); if (tags) readings[cur].push({ phrase: ph.trim().split('\\n'), concepts: tags.trim().split(/\s+/) }) } }
 const conceptsOfLine = (slug, lines) => new Set((readings[slug] || []).filter(r => r.phrase.some(p => lines.some(l => l.includes(p)))).flatMap(r => r.concepts))
 const conceptsOfPoem = slug => new Set((readings[slug] || []).flatMap(r => r.concepts))
@@ -278,7 +334,6 @@ function plansHold(world, plan, facets, y, tag, bad) { // the rules every dealt 
     if (p.to.photo === world.photo) say(`#${i}: leads back to this photograph`)
     for (const s of [p.seg.poem, p.to.poem].filter(Boolean)) { reached.add(s); if (!live.has(s)) say(`#${i}: reaches ${s}, not a live poem`) }
     if (!data.photos.some(q => q.src === p.to.photo)) say(`#${i}: leads to ${p.to.photo}, not a photograph on the site`)
-    if (!p.to.poem || !live.has(p.to.poem)) say(`#${i}: leads to no live poem (${p.to.poem}): a dead door`) // 12 Nov: the move is all a facet does
     const r = recount(world, facets[i], p.seg, p.link, p.cls); basesN++; if (r) say(`#${i} ${p.seg.id}: ${r}`)
     const c = commentary(p.basis, world, p.seg); if (c) say(`#${i} commentary: ${c}`)
     const keys = p.steps.map(S37.stepKey); stepsN += p.steps.length
@@ -306,7 +361,7 @@ if (process.env.STATIC !== '0') {
 })()
 
 /* ---------- 38: every photograph's date, from its own EXIF; the About's years have its row ---------- */
-const XJ = J('v3/crossings.json'), MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const XJ = J('v4/crossings.json'), MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const { taken } = await import(path.join(ROOT, 'studies/38/exif.mjs'))
 const YEARS = /const YEARS = '([^']+)'/.exec(stoneJs)[1]
 { const bad = DATA.photos.filter(p => { const r = XJ.photos.find(x => x.src === p.src), d = taken(path.join(ROOT, p.src)); return !r || r.taken !== d || r.row !== (+d.slice(0, 4) >= 2026 ? 'now' : d.slice(0, 4)) }).map(p => p.src)
@@ -316,7 +371,7 @@ const YEARS = /const YEARS = '([^']+)'/.exec(stoneJs)[1]
   check(!bad.length && !missing.length && seam === 1, `every one of ${DATA.photos.length} photographs' month and year is its own EXIF's; the About's years at ${YEARS} (one address in the code) hold all ${rows.length} of their rows`, [...bad.slice(0, 3), ...missing.map(r => 'no row ' + r), seam !== 1 && `the address appears ${seam} times`].filter(Boolean).join(', ')) }
 
 /* ---------- 39, in node: the crossing over the corpus ---------- */
-const P39 = await (async () => { const K = require('../v3/cut.js'), K33 = require('../studies/33/cut.js'), X = require('../v3/cross.js'), REG = REGIONS, XS = ['grow']
+const P39 = await (async () => { const K = require('../v4/cut.js'), K33 = require('../studies/33/cut.js'), X = require('../v4/cross.js'), REG = REGIONS, XS = ['grow']
   const SIZES = [{ id: 'desk', w: 1440, h: 900, n: +DEF['facets-desk'], mobile: false }, { id: 'phone', w: 390, h: 844, n: +DEF['facets-phone'], mobile: true }, { id: 'side', w: 844, h: 390, n: +DEF['facets-low'], mobile: true }]
   const DIALS = { share: +DEF['cut-share'], gap: +DEF['cut-gap'], spacing: +DEF['cut-spacing'], fillGap: +DEF['cut-fill-gap'], lineMin: +DEF['cut-line-min'] }
   const XD = { fire: +DEF['cross-fire'], gap: +DEF['cut-gap'], holdTone: +DEF['hold-tone'], holdNear: +DEF['hold-near'], growSpread: +DEF['grow-spread'], border: +DEF['grow-border'], tone: +DEF['grow-tone'],
@@ -494,8 +549,8 @@ function truthFor(iso, reading, days) {
 }
 
 /* ---------- the body, recounted in Node from the files, and what each piece did, tested on pick.js ---------- */
-const S21 = J('v3/doors.json'), I21 = J('v3/body/ideas.json'), D15 = J('v3/body/doors15.json'), KIN26 = J('v3/kin.json'), FEAT = J('v3/body/features.json')
-const READ_TXT = readFileSync(path.join(ROOT, 'v3/body/readings.txt'), 'utf8')
+const S21 = J('v4/doors.json'), I21 = J('v4/body/ideas.json'), D15 = J('v4/body/doors15.json'), KIN26 = J('v4/kin.json'), FEAT = J('v4/body/features.json')
+const READ_TXT = readFileSync(path.join(ROOT, 'v4/body/readings.txt'), 'utf8')
 const HAND = (() => { const out = {}; let slug = null, notes = 0
   for (const l of READ_TXT.split(/\r?\n/)) { if (/^#/.test(l)) continue; const m = l.match(/^@\s+(.+?)\s*$/); if (m) { slug = m[1]; out[slug] = []; continue }
     if (/^\s+note:/.test(l)) { notes++; continue }
@@ -583,12 +638,12 @@ const SYSTEM = /\b(day-?flow|pick\.js|weather\.js|home\.js|body\.js|open-?meteo|
 /* ---------- 42 a, in node: what each idea's facet says of this world, written again here in this check's own words from the committed files and
    the pinned moment (clock, sky, which of the page's sources reached it), to be compared with the page word for word ---------- */
 const P42 = (() => {
-  const { PS, QS, PICK_SRC } = P36, PLACE0 = J('v2/place.json'), PY0 = J('v3/poem-years.json'), DAYS0 = J('v2/days.json').days, WALL = J('tools/wall-map.json')
+  const { PS, QS, PICK_SRC } = P36, PLACE0 = J('v2/place.json'), PY0 = J('v4/poem-years.json'), DAYS0 = J('v2/days.json').days, WALL = J('tools/wall-map.json')
   const REL0 = (() => { const c = { window: { location: { pathname: '/' } }, document: { createElement: () => ({}), head: { appendChild() {} }, querySelector: () => null } }
     const R = read('poems/related.js'); vm.runInNewContext(R.slice(0, R.indexOf('\n(function', R.indexOf('const themeLabels'))) + '\n;globalThis.__P = poemData; globalThis.__L = themeLabels', c); return { P: c.__P, L: c.__L } })()
   const PHRASE = (() => { const c = {}; vm.runInNewContext(/function phraseFor[\s\S]*?\n {2}\}/.exec(read('v2/weather.js'))[0] + ';globalThis.f = phraseFor', c); return c.f })()
-  const STEP = (() => { const w = {}; vm.runInNewContext(read('v3/why.js'), { window: w, fetch: () => {}, document: {} }); return w.S34.stepOf })()
-  const FREEZE = /Each night at (\d{1,2}:\d\d)/.exec(read('tools/daily_pick.py'))[1], ZONE = /timeZone: '([A-Za-z_/]+)'/.exec(read('v3/today.js'))[1]
+  const STEP = (() => { const w = {}; vm.runInNewContext(read('v4/why.js'), { window: w, fetch: () => {}, document: {} }); return w.S34.stepOf })()
+  const FREEZE = /Each night at (\d{1,2}:\d\d)/.exec(read('tools/daily_pick.py'))[1], ZONE = /timeZone: '([A-Za-z_/]+)'/.exec(read('v4/today.js'))[1]
   const NOV = /NOVELTY_DAYS\s*=\s*\{\s*poem:\s*(\d+),\s*photo:\s*(\d+)\s*\}/.exec(PICK_SRC), PEN = +/NOVELTY_PENALTY\s*=\s*(-?[\d.]+)/.exec(PICK_SRC)[1]
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
   const ISOD = /^\d{4}-\d\d-\d\d$/
@@ -612,7 +667,7 @@ const P42 = (() => {
   /* one world, one moment. m: { src, slug, mode, iso, R (the sky's reading, or null), readAt, gone (a Set of the paths that did not load), place (place.json as served, or null) } */
   function expected(m) {
     const gone = m.gone || new Set(), days = m.days || DAYS0, iso = m.iso, now0 = iso.slice(0, 4), R = m.R
-    const PY = gone.has('/v3/poem-years.json') ? null : PY0, REL = gone.has('/poems/related.js') ? null : (m.rel || REL0), place = gone.has('/v2/place.json') ? null : (m.place === undefined ? PLACE0 : m.place)
+    const PY = gone.has('/v4/poem-years.json') ? null : PY0, REL = gone.has('/poems/related.js') ? null : (m.rel || REL0), place = gone.has('/v2/place.json') ? null : (m.place === undefined ? PLACE0 : m.place)
     const dayOf = d => `${+d.slice(8, 10)} ${MONTHS[+d.slice(5, 7) - 1]}${d.slice(0, 4) === now0 ? '' : ' ' + d.slice(0, 4)}`
     const listOf = L => L.length === 1 ? dayOf(L[0]) : L.length === 2 ? `${dayOf(L[0])} and ${dayOf(L[1])}` : `${L.length} days, last ${dayOf(L.at(-1))}`
     const photo = DATA.photos.find(p => p.src === m.src), poem = DATA.poems.find(p => p.slug === m.slug), rec = XJ.photos.find(p => p.src === m.src)
@@ -657,7 +712,7 @@ const P42 = (() => {
     if (R && city) up.push(`The sky was read ${m.readAt ? 'at ' + clockIn(m.readAt, R.tz) : 'as this page opened'}${written ? `, and where he is was last set on ${written}` : ''}.`)
     else if (written) up.push(`Where he is was last set on ${written}${city ? '; the sky could not be read' : city === null ? ', with no city this page may name' : ''}.`)
     else if (city) up.push(`The sky over ${city} could not be read.`)
-    const fz = !gone.has('/v2/pick.js') && !gone.has('/v3/today.js') && R ? clockIn(Date.parse(`${iso}T${FREEZE.padStart(5, '0')}:00Z`) - offsetMs(iso, ZONE), R.tz) : null
+    const fz = !gone.has('/v2/pick.js') && !gone.has('/v4/today.js') && R ? clockIn(Date.parse(`${iso}T${FREEZE.padStart(5, '0')}:00Z`) - offsetMs(iso, ZONE), R.tz) : null
     up.push(how === 'live' ? (days[iso] ? 'Today’s pair follows the sky; the archive already holds this day, and once it has passed it replays exactly as kept.' : `Today’s pair follows the sky until ${fz ? fz + ', when ' : ''}the archive freezes it; after that the day replays exactly as kept.`)
       : how === 'frozen' ? 'Today’s pair is already frozen in the archive and replays exactly as kept.' : 'With no reading, today’s pair falls to the date, the same on every visit.')
     // Self-healing
@@ -683,8 +738,11 @@ const P42 = (() => {
 })()
 
 /* ---------- in Chrome ---------- */
-const VIEWPORTS = [{ id: 'desk', w: 1440, h: 900, mobile: false }, { id: 'phone', w: 390, h: 844, mobile: true }, { id: 'side', w: 844, h: 390, mobile: true }]
-  .filter(v => !process.env.ONLY_VP || process.env.ONLY_VP.split(',').includes(v.id))
+const ALL_VP = [{ id: 'desk', w: 1440, h: 900, mobile: false }, { id: 'phone', w: 390, h: 844, mobile: true }, { id: 'side', w: 844, h: 390, mobile: true }]
+// PART (set by the parent below, or by hand) runs one slice of the Chrome phase: sweep (the texts, 41 b's placement, the wash), desk | phone | side
+// (that size's whole walk), states (B1-B9 and reduced motion). Unset, everything runs. The node phase above runs in every slice.
+const PART = process.env.PART ? process.env.PART.split(',') : null, want = k => !PART || PART.includes(k)
+const VIEWPORTS = ALL_VP.filter(v => (!process.env.ONLY_VP || process.env.ONLY_VP.split(',').includes(v.id)) && want(v.id))
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const freePort = () => new Promise(r => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)) }) })
 async function waitFor(fn, label, tries = 200, every = 100) { for (let i = 0; i < tries; i++) { try { const v = await fn(); if (v) return v } catch {} await sleep(every) } throw new Error('timed out waiting for ' + label) }
@@ -714,79 +772,47 @@ const gz = new Map(), gzOf = f => gz.get(f) ?? (gz.set(f, /\.(jpe?g|png|webp|wof
      cline   = the room not ended on a whole line (no snap)             cmore  = the foot never points       cclose = Escape ignored
      cfocus  = the focus not given back                                  crest  = the stone left 3px off      cevent = tools_open without its via
      cone    = two cards at once                                         cturn  = it grows but never turns    creduce = it turns under reduced motion
-     cdesk   = the card on a desktop too
-   the doors (12 Nov), each against its own check in doorsHold or restSame:
-     dwait   = a door facet's first tap only answers (it no longer crosses)          dwrong = it crosses to another facet's pair
-     dpiece  = the tap crosses but writes its piece onto the page as it goes          drest  = the rest state changed (the title's tone .3 -> .36; run with REST_REF=d25ea66)
-     dhold   = a tap at home told from a hold by when its handler ran, not by its events' times (a world being made held the page up: the
-               press came back instead of crossing, as it did before 12 Nov's fix)
-   44 a with d (13 Nov), each against its own check in cueHold or deskNoCard:
-     qnone   = the point never a facet              qfaint = the facet in the ground's own colour      qsmall = its button 26px
-     qlabel  = its button unnamed                   qwords = a word in its button                      qpage  = a press lands 9px into a line
-     qkey    = no way in by keyboard (no Tab stop, no Page Down)                                       qend   = the cue left at the end
-     qfits   = a cue when everything fits           qlift  = the words never lift                      qback  = the lift ends where it peaked
-     qtwice  = a re-snap lifts them again           qreduce = they lift under reduced motion           qdesk  = the card, and its cue, on a desktop */
+     cdesk   = the card on a desktop too */
 const MARK = '\u200b', MUT = process.env.MUTATE || '', GONE = new Set(), OVER = new Map(), MUTHIT = new Set()
-let REFLOAD = false // serving d25ea66's home (restSame's reference): no mutation reaches it
 const served = (u, f) => { let s = OVER.has(u) ? OVER.get(u) : readFileSync(f, 'utf8'); const was = s
   if (u === '/v2/home.js') s = s.replace(/("intro": ")|("boundary": ")/g, m => m + MARK)
-  if (REFLOAD) return s
-  if (MUT === 'dhold' && u === '/v3/stone.js') s = s.replace("  if (up - p.down < num('press-tap-ms', 260)) {", "  if (performance.now() - p.t0 < num('press-tap-ms', 260)) {")
-  if (MUT === 'fact' && u === '/v3/here.js') s = s.replace('const rec = XJ.photos.find(p => p.src === photo.src) || null', 'const rec = XJ.photos[(XJ.photos.findIndex(p => p.src === photo.src) + 1) % XJ.photos.length]')
-  if (MUT === 'copy' && u === '/v3/stone.js') s = s.replace("gen.append(mk('p', 'intro', d.intro || ''))", `gen.append(mk('p', 'intro', I.name === 'Context' ? ${JSON.stringify(HOME_IDEAS[0].detail.intro)} : d.intro || ''))`)
-  if (MUT === 'shown' && u === '/v3/stone.js') s = s.replace("document.body.dataset.ready = 'yes'", "{ const n = document.createElement('p'); n.style.cssText = 'position:fixed;left:20px;top:140px;z-index:6;font:400 11px/2 sans-serif;color:#fff'; n.textContent = IDEAS[2].name; document.body.append(n) }\ndocument.body.dataset.ready = 'yes'")
-  if (MUT === 'keys' && u === '/v3/stone.js') s = s.replace('  keysEl.append(b) })', '  })')
-  if (MUT === 'null' && u === '/v3/here.js') s = s.replace("${S.written ? `, and where he is was last set on ${S.written}` : ''}.`", ", and where he is was last set on ${S.written}.`") // the guard on a fact that may not have loaded, gone
-  if (MUT === 'names' && u === '/v3/stone.js') s = s.replace("document.body.dataset.ready = 'yes'", "{ const n = document.createElement('div'); n.id = 'names'; n.className = 'on'; n.style.cssText = 'position:fixed;left:16px;bottom:150px;z-index:6;display:flex;gap:12px;font:400 11px/2 sans-serif;color:#f3efe6;text-transform:uppercase'; IDEAS.forEach((I, k) => { const b = document.createElement('button'); b.textContent = I.name; b.dataset.k = k; n.append(b) }); document.body.append(n) }\ndocument.body.dataset.ready = 'yes'")
-  if (MUT === 'ground' && u === '/v3/stone.js') s = s.replace('const t = Math.max(0, ...T.parts.map(([rs, inks]) => needOf(rs, inks, d)))', "const t = T.key === 'cap' ? 0 : Math.max(0, ...T.parts.map(([rs, inks]) => needOf(rs, inks, d)))")
-  if (MUT === 'moved' && u === '/v3/stone.js') s = s.replace("h.append(a); v.append(h)", "h.append(a); v.append(h); h.style.paddingLeft = '20px'")
-  if (MUT === 'event' && u === '/v3/stone.js') s = s.replace("track('poem_open', { poem: w.poem.slug, via: 'title' })", "track('poem_opened', { poem: w.poem.slug, via: 'title' })")
-  if (MUT === 'piece' && u === '/v3/stone.js') s = s.replace('function titlePiece(w, i, o, layers) { if (w.titleI !== i || o.plain) return o', 'function titlePiece(w, i, o, layers) { return o')
-  if (MUT === 'seam' && u === '/v3/stone.js') s = s.replace('const base = [{ img: w.img }] //', 'const base = [{ img: w.img }, ...textLayer(w, i, w.normals[i], P)] //').replace('drawGrounds(w); if (o.bare) return', 'drawGrounds(w); return')
-  if (MUT === 'cread' && u === '/v3/defaults.json') s = s.replace('"card-ground-alpha": "1"', '"card-ground-alpha": "0.35"')
-  if (MUT === 'csmall' && u === '/v3/defaults.json') s = s.replace('"card-body-px": "16"', '"card-body-px": "13"')
-  if (MUT === 'creach' && u === '/v3/stone.css') s = s.replace('overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;', 'overflow: hidden; touch-action: pan-y;')
-  if (MUT === 'cline' && u === '/v3/stone.js') s = s.replace("  if (fit) cardEl.style.setProperty('--ci-b'", "  if (false) cardEl.style.setProperty('--ci-b'")
-  if (MUT === 'cmore' && u === '/v3/stone.js') s = s.replace('more = el.scrollHeight - el.clientHeight - el.scrollTop > 2', 'more = false')
-  if (MUT === 'cclose' && u === '/v3/stone.js') s = s.replace("addEventListener('keydown', e => { if (!CARD.open || e.key !== 'Escape') return;", "addEventListener('keydown', e => { if (true) return;")
-  if (MUT === 'cfocus' && u === '/v3/stone.js') s = s.replace('if (back && back.isConnected && back !== document.body) back.focus({ preventScroll: true }); else if (cardEl.contains(document.activeElement)) document.activeElement.blur()', 'void back')
-  if (MUT === 'crest' && u === '/v3/stone.js') s = s.replace("cardSvg.textContent = ''; cardSlot.style.opacity = ''; for (const e of shifted()) e.style.transform = ''", "cardSvg.textContent = ''; cardSlot.style.opacity = ''; for (const e of shifted()) e.style.transform = 'translate(0px, 3px)'")
-  if (MUT === 'cevent' && u === '/v3/stone.js') s = s.replace("track('tools_open', { idea: IDEAS[p.k].name, via: 'facet' })", "track('tools_open', { idea: IDEAS[p.k].name })")
-  if (MUT === 'cone' && u === '/v3/stone.js') s = s.replace("function cardRoom() { if (CARD.open) cardClose('another'); cardFinish() }", 'function cardRoom() {}').replace("cardFinish(); if (CARD.open) cardClose('another'); cardFinish()", '')
-  if (MUT === 'cturn' && u === '/v3/stone.js') s = s.replace("perspective(${num('card-perspective-px', 900)}px) rotate3d(", "perspective(${num('card-perspective-px', 900)}px) translate3d(")
-  if (MUT === 'creduce' && u === '/v3/stone.js') s = s.replace("way: reduce() ? 'fade' : 'c' }", "way: 'c' }")
-  if (MUT === 'cdesk' && u === '/v3/stone.js') s = s.replace('const cardMode = () => phone() || low()', 'const cardMode = () => true')
-  if (MUT === 'dwait' && u === '/v3/stone.js') s = s.replace("else if (pl && nextStep(cur, ci).t !== 'move') { homeWin = ci;", "else if (pl) { homeWin = ci;").replace("  said(i, 'move', { to: s.to.poem", "  if (s) return said(i, 'wait'); said(i, 'move', { to: s.to.poem")
-  if (MUT === 'dwrong' && u === '/v3/stone.js') s = s.replace("const nextStep = (w, i) => { const p = planOf(w)[i]; return p ? p.steps[p.steps.length - 1] : null }", "const nextStep = (w, i) => { const p = planOf(w)[i]; if (!p || !p.to) return p ? p.steps.at(-1) : null; const o = planOf(w).filter(q => q && q.to && q !== p); return o.length ? o[0].steps.at(-1) : p.steps.at(-1) }")
-  if (MUT === 'dpiece' && u === '/v3/stone.js') s = s.replace("const nextStep = (w, i) => { const p = planOf(w)[i]; return", "const nextStep = (w, i) => { const p = planOf(w)[i]; if (p && p.to) { const f = p.steps[0], e = document.getElementById('piece') || document.body.appendChild(Object.assign(document.createElement('p'), { id: 'piece' })); e.textContent = f.big || f.lines.join(' ') } return")
-  if (MUT === 'drest' && u === '/v3/defaults.json') s = s.replace('"title-tone": "0.3"', '"title-tone": "0.36"')
-  if (MUT === 'qnone' && u === '/v3/stone.js') s = s.replace('if (!more) return hideBtn() //', 'if (true) return hideBtn() //')
-  if (MUT === 'qfaint' && u === '/v3/stone.js') s = s.replace('function cueInk(k0) {', 'function cueInk(k0) { return (CARD.groundRgb || GROUND).map(v => Math.round(v * 1.3 + 3));')
-  if (MUT === 'qsmall' && u === '/v3/stone.css') s = s.replace('#card .card-more { position: absolute; z-index: 3; width: 44px; height: 44px;', '#card .card-more { position: absolute; z-index: 3; width: 26px; height: 26px;')
-  if (MUT === 'qlabel' && u === '/v3/stone.js') s = s.replace('<button class="card-more" type="button" aria-label="next lines" hidden>', '<button class="card-more" type="button" hidden>')
-  if (MUT === 'qwords' && u === '/v3/stone.js') s = s.replace('aria-label="next lines" hidden></button>', 'aria-label="next lines" hidden>more</button>')
-  if (MUT === 'qpage' && u === '/v3/stone.js') s = s.replace('let top = Math.floor(next[0])', 'let top = Math.floor(next[0]) + 9')
-  if (MUT === 'qkey' && u === '/v3/stone.js') s = s.replace('<button class="card-more" type="button"', '<button class="card-more" tabindex="-1" type="button"').replace("if (e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey))", 'if (false)')
-  if (MUT === 'qend' && u === '/v3/stone.js') s = s.replace('if (!more) return hideBtn() //', 'if (!more && el.scrollTop === 0) return hideBtn() //')
-  if (MUT === 'qfits' && u === '/v3/stone.js') s = s.replace('if (!more) return hideBtn() //', 'if (!more && el.scrollTop > 0) return hideBtn() //')
-  if (MUT === 'qlift' && u === '/v3/stone.js') s = s.replace('if (reduce() || !CARD.open || !CARD.el || !CARD.cue || CARD.cue.lift) return', 'if (true) return')
-  if (MUT === 'qback' && u === '/v3/stone.js') s = s.replace('el.scrollTop = 0; L.done = true; cueRaf = 0; return', 'el.scrollTop = L.peak; L.done = true; cueRaf = 0; return')
-  if (MUT === 'qtwice' && u === '/v3/stone.js') s = s.replace("G.snapDue = false; cardEl.style.setProperty('--ci-b', G.bottom + 'px');", "G.snapDue = false; if (CARD.phase === 'open' && CARD.cue && CARD.cue.lift && CARD.cue.lift.done) { CARD.cue.lift = null; setTimeout(cueLift, 0) } cardEl.style.setProperty('--ci-b', G.bottom + 'px');")
-  if (MUT === 'qreduce' && u === '/v3/stone.js') s = s.replace('if (reduce() || !CARD.open || !CARD.el || !CARD.cue || CARD.cue.lift) return', 'if (!CARD.open || !CARD.el || !CARD.cue || CARD.cue.lift) return')
-  if (MUT === 'qdesk' && u === '/v3/stone.js') s = s.replace('const cardMode = () => phone() || low()', 'const cardMode = () => true')
+  if (MUT === 'fact' && u === '/v4/here.js') s = s.replace('const rec = XJ.photos.find(p => p.src === photo.src) || null', 'const rec = XJ.photos[(XJ.photos.findIndex(p => p.src === photo.src) + 1) % XJ.photos.length]')
+  if (MUT === 'copy' && u === '/v4/stone.js') s = s.replace("gen.append(mk('p', 'intro', d.intro || ''))", `gen.append(mk('p', 'intro', I.name === 'Context' ? ${JSON.stringify(HOME_IDEAS[0].detail.intro)} : d.intro || ''))`)
+  if (MUT === 'shown' && u === '/v4/stone.js') s = s.replace("document.body.dataset.ready = 'yes'", "{ const n = document.createElement('p'); n.style.cssText = 'position:fixed;left:20px;top:140px;z-index:6;font:400 11px/2 sans-serif;color:#fff'; n.textContent = IDEAS[2].name; document.body.append(n) }\ndocument.body.dataset.ready = 'yes'")
+  if (MUT === 'keys' && u === '/v4/stone.js') s = s.replace('  keysEl.append(b) })', '  })')
+  if (MUT === 'null' && u === '/v4/here.js') s = s.replace("${S.written ? `, and where he is was last set on ${S.written}` : ''}.`", ", and where he is was last set on ${S.written}.`") // the guard on a fact that may not have loaded, gone
+  if (MUT === 'names' && u === '/v4/stone.js') s = s.replace("document.body.dataset.ready = 'yes'", "{ const n = document.createElement('div'); n.id = 'names'; n.className = 'on'; n.style.cssText = 'position:fixed;left:16px;bottom:150px;z-index:6;display:flex;gap:12px;font:400 11px/2 sans-serif;color:#f3efe6;text-transform:uppercase'; IDEAS.forEach((I, k) => { const b = document.createElement('button'); b.textContent = I.name; b.dataset.k = k; n.append(b) }); document.body.append(n) }\ndocument.body.dataset.ready = 'yes'")
+  if (MUT === 'ground' && u === '/v4/stone.js') s = s.replace('const t = Math.max(0, ...T.parts.map(([rs, inks]) => needOf(rs, inks, d)))', "const t = T.key === 'cap' ? 0 : Math.max(0, ...T.parts.map(([rs, inks]) => needOf(rs, inks, d)))")
+  if (MUT === 'moved' && u === '/v4/stone.js') s = s.replace("h.append(a); v.append(h)", "h.append(a); v.append(h); h.style.paddingLeft = '20px'")
+  if (MUT === 'event' && u === '/v4/stone.js') s = s.replace("track('poem_open', { poem: w.poem.slug, via: 'title' })", "track('poem_opened', { poem: w.poem.slug, via: 'title' })")
+  if (MUT === 'piece' && u === '/v4/stone.js') s = s.replace('function titlePiece(w, i, o, layers) { if (w.titleI !== i || o.plain) return o', 'function titlePiece(w, i, o, layers) { return o')
+  if (MUT === 'seam' && u === '/v4/stone.js') s = s.replace('const base = [{ img: w.img }] //', 'const base = [{ img: w.img }, ...textLayer(w, i, w.normals[i], P)] //').replace('drawGrounds(w); if (o.bare) return', 'drawGrounds(w); return')
+  if (MUT === 'cread' && u === '/v4/defaults.json') s = s.replace('"card-ground-alpha": "1"', '"card-ground-alpha": "0.35"')
+  if (MUT === 'csmall' && u === '/v4/defaults.json') s = s.replace('"card-body-px": "16"', '"card-body-px": "13"')
+  if (MUT === 'creach' && u === '/v4/stone.css') s = s.replace('overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;', 'overflow: hidden; touch-action: pan-y;')
+  if (MUT === 'cline' && u === '/v4/stone.js') s = s.replace("  if (fit) cardEl.style.setProperty('--ci-b'", "  if (false) cardEl.style.setProperty('--ci-b'")
+  if (MUT === 'cmore' && u === '/v4/stone.js') s = s.replace('more = el.scrollHeight - el.clientHeight - el.scrollTop > 2', 'more = false')
+  if (MUT === 'cclose' && u === '/v4/stone.js') s = s.replace("addEventListener('keydown', e => { if (!CARD.open || e.key !== 'Escape') return;", "addEventListener('keydown', e => { if (true) return;")
+  if (MUT === 'cfocus' && u === '/v4/stone.js') s = s.replace('if (back && back.isConnected && back !== document.body) back.focus({ preventScroll: true }); else if (cardEl.contains(document.activeElement)) document.activeElement.blur()', 'void back')
+  if (MUT === 'crest' && u === '/v4/stone.js') s = s.replace("cardSvg.textContent = ''; cardSlot.style.opacity = ''; for (const e of shifted()) e.style.transform = ''", "cardSvg.textContent = ''; cardSlot.style.opacity = ''; for (const e of shifted()) e.style.transform = 'translate(0px, 3px)'")
+  if (MUT === 'cevent' && u === '/v4/stone.js') s = s.replace("track('tools_open', { idea: IDEAS[p.k].name, via: 'facet' })", "track('tools_open', { idea: IDEAS[p.k].name })")
+  if (MUT === 'cone' && u === '/v4/stone.js') s = s.replace("function cardRoom() { if (CARD.open) cardClose('another'); cardFinish() }", 'function cardRoom() {}').replace("cardFinish(); if (CARD.open) cardClose('another'); cardFinish()", '')
+  if (MUT === 'cturn' && u === '/v4/stone.js') s = s.replace("perspective(${num('card-perspective-px', 900)}px) rotate3d(", "perspective(${num('card-perspective-px', 900)}px) translate3d(")
+  if (MUT === 'creduce' && u === '/v4/stone.js') s = s.replace("way: reduce() ? 'fade' : 'c' }", "way: 'c' }")
+  if (MUT === 'cdesk' && u === '/v4/stone.js') s = s.replace('const cardMode = () => phone() || low()', 'const cardMode = () => true')
   if (s !== was && u !== '/v2/home.js') MUTHIT.add(MUT); return s }
 const server = http.createServer((req, res) => { try { const u = decodeURIComponent(new URL(req.url, 'http://x').pathname), f = path.join(ROOT, path.normalize(u.endsWith('/') ? u + 'index.html' : u))
   if (GONE.has(u) || !f.startsWith(ROOT) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); return res.end() }
   res.writeHead(200, { 'content-type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store' })
-  if (u === '/v2/home.js' || OVER.has(u) || (MUT && /^\/v3\/(here\.js|stone\.js|stone\.css|defaults\.json)$/.test(u))) return res.end(served(u, f))
+  if (u === '/v2/home.js' || OVER.has(u) || (MUT && /^\/v4\/(here\.js|stone\.js|stone\.css|defaults\.json)$/.test(u))) return res.end(served(u, f))
   createReadStream(f).pipe(res) } catch { res.writeHead(500); res.end() } })
 await new Promise(r => server.listen(0, '127.0.0.1', r))
 const HTTP = server.address().port, CDPP = await freePort(), PROFILE = mkdtempSync(path.join(os.tmpdir(), 'home-'))
-const chrome = spawn(shell, ['--headless', '--use-mock-keychain', '--password-store=basic', '--no-first-run', `--user-data-dir=${PROFILE}`, `--remote-debugging-port=${CDPP}`, 'about:blank'], { stdio: 'ignore' })
+const chrome = spawn(shell, ['--headless', '--hide-scrollbars' /* v4: the page scrolls; a scrollbar takes no room, as on his Mac and on a phone, so every size here is the size it was */, '--use-mock-keychain', '--password-store=basic', '--no-first-run', `--user-data-dir=${PROFILE}`, `--remote-debugging-port=${CDPP}`, 'about:blank'], { stdio: 'ignore' })
 const cleanup = () => { try { chrome.kill() } catch {} try { server.close() } catch {} try { rmSync(PROFILE, { recursive: true, force: true }) } catch {} }
 process.on('exit', cleanup)
 const BASE = `http://127.0.0.1:${HTTP}`, errors = [], tracked = [], READS = { all: [], worst: {} }
-let loads = 0, taps = 0, crossings = 0, doorsN = 0, drawnN = 0, weight = null
+let loads = 0, taps = 0, crossings = 0, probes = 0, drawnN = 0, weight = null
 
 try {
   const targets = await waitFor(() => fetch(`http://127.0.0.1:${CDPP}/json`).then(r => r.json()), 'devtools')
@@ -861,8 +887,11 @@ try {
       plan.push({ seg, link: p.link, cls: p.cls, basis: p.basis, to: { photo: '/photos/' + p.to.split('~')[1], poem: p.to.split('~')[0] }, steps: p.steps.map(st => ({ ...st, to: st.to ? { photo: '/photos/' + st.to.split('~')[1], poem: st.to.split('~')[0] } : undefined })) }); facets.push(p.facet) }
     plan.forEach(p => p.steps.forEach(st => { if (st.t !== 'move') delete st.to }))
     P37.plansHold(world, plan, facets, 'shape', label, bad)
-    check(!bad.length && kinds.idea === 6 && kinds.year === 1 && kinds.title === 1, `${label}: every one of ${ids.length} facets yields: six ideas, the photograph's date, the poem's title, and ${kinds.work} doors, each chosen by a piece of his work (the piece verbatim in its source, never shown), each basis recounted, none shared, no commentary`, bad.slice(0, 5).join(' | ') || JSON.stringify(kinds))
+    check(!bad.length && kinds.idea === 6 && kinds.year === 1 && kinds.title === 1, `${label}: every one of ${ids.length} facets yields: six ideas, the photograph's date, the poem's title, and ${kinds.work} pieces of his work, verbatim, each basis recounted, none shared, no commentary`, bad.slice(0, 5).join(' | ') || JSON.stringify(kinds))
     return plans }
+  const probeHold = async label => { const ids = await cdp.eval('HOME.drawn'), bad = []
+    for (const i of ids) for (const [n, lines] of [[60, 0], [220, 0], [480, 0], [200, 6], [1400, 0]]) { probes++; if (await cdp.eval(`HOME.probe(${i}, ${n}, ${lines})`)) bad.push(`#${i} at ${n}${lines ? ' in ' + lines + ' lines' : ''}`) }
+    check(!bad.length, `${label}: words of any length, at any facet, keep clear of the poem, the name and the caption (${ids.length * 5} placed, worst case)`, bad.slice(0, 6).join(' | ')) }
 
   /* 39's: the stone now, recounted with 33's method; a crossing walked frame by frame */
   const masses = async label => {
@@ -879,8 +908,9 @@ try {
     await restLedger(); const from = await cdp.eval('HOME.world.key'), x = await cdp.eval(`matchMedia('(prefers-reduced-motion: reduce)').matches ? 'calm' : 'grow'`)
     let pt
     if (how === 'door') { const d = await cdp.eval('HOME.doors.find(d => d.box[1] > 0 && d.box[1] + d.box[3] < innerHeight)'); if (!d) { check(false, `${label}: a door line on screen`); return false } pt = [d.box[0] + d.box[2] / 2, d.box[1] + d.box[3] / 2] }
-    else { const ps = await cdp.eval('HOME.plans'), i = ps.findIndex(p => p && p.to); if (i < 0) { check(false, `${label}: a facet with a move`); return false }
-      await cdp.eval('HOME.still = true'); await sleep(300); pt = await cdp.eval(`HOME.tapPoint(${i})`) } // 12 Nov: its one tap crosses
+    else { const ps = await cdp.eval('HOME.plans'), i = ps.findIndex((p, j) => p && p.steps && p.steps.length > 1); if (i < 0) { check(false, `${label}: a facet with a move`); return false }
+      for (let k = 0; k < ps[i].steps.length - 1; k++) { const seq0 = await cdp.eval('HOME.seq'); await tapFacet(i); await nextSeq(seq0); await sleep(200) }
+      await cdp.eval('HOME.still = true'); await sleep(300); pt = await cdp.eval(`HOME.tapPoint(${i})`) }
     await cdp.eval('HOME.clock = 0')
     await tapAt(...pt); crossings++
     await waitFor(() => cdp.eval(`!!HOME.crossing && HOME.crossing.from === ${JSON.stringify(from)} && HOME.t !== null`), label + ' crossing', 150)
@@ -896,7 +926,7 @@ try {
     if (x === 'calm') { const at = new Map(), moved = new Set()
       for (const F of r.frames) for (const e of F.list) { if (!e.c || e.area <= 0) continue; const p = at.get(e.id); if (!p) at.set(e.id, e.c); else if (Math.hypot(p[0] - e.c[0], p[1] - e.c[1]) > .5) moved.add(e.id) }
       check(info.x === 'calm' && !moved.size, `${label}: reduced motion takes the calm crossing and no facet moves in any of ${r.frames.length} frames`, info.x + ' ' + [...moved].slice(0, 5).join(', ')) }
-    check(info.x === x && !r.bad.length && !ends.length, `${label}: ${info.x} from ${how === 'door' ? 'a door line' : 'a facet\'s one tap'}, every facet accounted in every frame (fastest step ${r.biggest.toFixed(2)}x, ${r.fine} cut finer), starts on the stone at rest and lands on the next exactly`, [...ends, ...r.bad].slice(0, 4).join(' | '))
+    check(info.x === x && !r.bad.length && !ends.length, `${label}: ${info.x} from ${how === 'door' ? 'a door line' : 'a facet\'s last tap'}, every facet accounted in every frame (fastest step ${r.biggest.toFixed(2)}x, ${r.fine} cut finer), starts on the stone at rest and lands on the next exactly`, [...ends, ...r.bad].slice(0, 4).join(' | '))
     await masses(label)
     await cdp.eval('HOME.still = false')
     return r }
@@ -975,13 +1005,14 @@ try {
 
   /* 41 b / 42 a readers, shared by the live loads and the states below */
   const IDEAS42 = HOME_IDEAS
-  const key = async (k, extra = {}) => { const map = { Enter: [13, '\r'], ' ': [32, ' '], Escape: [27, ''], Tab: [9, ''], PageDown: [34, ''] }, [code, text] = map[k]
+  const key = async (k, extra = {}) => { const map = { Enter: [13, '\r'], ' ': [32, ' '], Escape: [27, ''], Tab: [9, ''] }, [code, text] = map[k]
     await cdp.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key: k, code: k === ' ' ? 'Space' : k, windowsVirtualKeyCode: code, text: text || undefined, ...extra })
     await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: k === ' ' ? 'Space' : k, windowsVirtualKeyCode: code, ...extra }); await sleep(120) }
-  // what a sighted visitor reads at rest: every visible text, title and label, except the six keys' labels, which are proved hidden instead
+  // what a sighted visitor reads on the stone at rest: every visible text, title and label, except the six keys' labels, which are proved hidden instead,
+  // and except the working beneath the stone (v4), which lies below the first screen and names the six ideas in its last step, as Kahran saw it in 47
   const restText = () => cdp.eval(`(() => { const out = []; const walk = n => { if (n.nodeType === 3) { const t = n.textContent.replace(/\\s+/g, ' ').trim(), p = n.parentElement
-      if (t && p.getClientRects().length && !p.closest('[hidden], noscript, #why') && getComputedStyle(p).visibility !== 'hidden' && (() => { for (let e = p; e; e = e.parentElement) if (+getComputedStyle(e).opacity < .02) return false; return true })()) out.push(t) } else n.childNodes.forEach(walk) }
-    walk(document.body); document.querySelectorAll('[title], [aria-label]').forEach(e => { if (!e.closest('#keys')) out.push(e.getAttribute('title') || '', e.getAttribute('aria-label') || '') }); return out.join(' | ') })()`)
+      if (t && p.getClientRects().length && !p.closest('[hidden], noscript, #why, #working') && getComputedStyle(p).visibility !== 'hidden' && (() => { for (let e = p; e; e = e.parentElement) if (+getComputedStyle(e).opacity < .02) return false; return true })()) out.push(t) } else n.childNodes.forEach(walk) }
+    walk(document.body); document.querySelectorAll('[title], [aria-label]').forEach(e => { if (!e.closest('#keys, #working')) out.push(e.getAttribute('title') || '', e.getAttribute('aria-label') || '') }); return out.join(' | ') })()`)
   const rested = async label => {
     const rest = await restText(), shownN = IDEAS42.map(I => I.name).filter(n => new RegExp('(^|[^a-z])' + n.replace(/ /g, '\\s+') + '([^a-z]|$)', 'i').test(rest))
     const ks = await cdp.eval(`[...document.querySelectorAll('#keys button')].map(b => { const r = b.getBoundingClientRect(), cs = getComputedStyle(b); return { name: b.getAttribute('aria-label'), w: r.width, h: r.height, text: b.textContent, clip: cs.clipPath, exp: b.getAttribute('aria-expanded'), ctl: b.getAttribute('aria-controls'), tab: b.tabIndex } })`)
@@ -1022,7 +1053,7 @@ try {
     return { r: +worst.r.toFixed(2), sel: worst.sel } })()`)
   // B8: the six keys. Tab reaches each in order; focus rings its facet (pixels, not code); Enter or Space opens its own idea; Escape closes it and gives focus back
   const keyboard = async label => { await park(); await cdp.eval('HOME.still = true; document.activeElement && document.activeElement.blur && document.activeElement.blur()'); await sleep(900)
-    const order = []; for (let n = 0; n < 40 && order.length < 6; n++) { await key('Tab'); const a = await cdp.eval(`(() => { const e = document.activeElement; return e && e.closest && e.closest('#keys') ? +e.dataset.k : null })()`); if (a != null && !order.includes(a)) order.push(a) }
+    const order = []; for (let n = 0; n < 120 /* v4: the page beneath the stone has links of its own (the working, the rest of the site), so the way round to the keys is longer than 40 */ && order.length < 6; n++) { await key('Tab'); const a = await cdp.eval(`(() => { const e = document.activeElement; return e && e.closest && e.closest('#keys') ? +e.dataset.k : null })()`); if (a != null && !order.includes(a)) order.push(a) }
     check(order.join() === '0,1,2,3,4,5', `${label} B8: Tab reaches all six keys, in IDEAS' order`, order.join())
     const ideas = (await cdp.eval('HOME.state')).ideas, bad = [], rings = []
     for (const [k, I] of IDEAS42.entries()) { const x = ideas.find(q => q.k === k)
@@ -1055,7 +1086,7 @@ try {
     for (const [k, p, q] of [['an undated poem', P1, U], ['a poem of one theme', P2, O], ['shown once', P1, Q1], ['shown twice', P2, Q2], ['shown three or more times', P3, Q3]]) if (p && q) out[k] = kp(p.src, q.slug)
     return out })()
   const M0 = { iso: '2026-11-08', R: P36.READING }, SAID = {}
-  if (process.env.CARDS !== 'only') { await view({ id: 'texts', w: 390, h: 844, mobile: true }); await open('')
+  if (process.env.CARDS !== 'only' && want('sweep')) { await view({ id: 'texts', w: 390, h: 844, mobile: true }); await open('')
     const today = await cdp.eval('HOME.todayKey'), at = await readAtOf(), tp = P42.today(M0.iso, M0.R, P42.DAYS0), bad = [], priv = [], caps = []
     check(today === kp(tp.photo, tp.poem) && tp.how === 'live', `42 a: the page's pair today is the one pick.js picks in the recount here (${today})`)
     const all = [today, ...KEYS, ...Object.values(RARE)]
@@ -1101,12 +1132,12 @@ try {
     x = nearest(r.name); take('Home', x.i, 'nearest his name · this page is one of the things the home runs')
     { const Y = r.year >= 0 ? C[r.year] : null, yc = Y ? [ct[r.year][0], ct[r.year][1], 0, 0] : r.cap, y = [...free].map(i => ({ i, nb: !!Y && seamN(C[i], Y), d: reachN(C[i], yc) })).sort((a, b) => b.nb - a.nb || a.d - b.d || a.i - b.i)[0]
       take('Keeping track', y.i, !Y ? 'nearest the caption, the photograph’s place · the record is kept by where and when' : y.nb ? `beside the date, ${r.date} · a seam shared with it · the record is kept by when` : `nearest the date, ${r.date} · the record is kept by when`) }
-    x = nearest(r.vs); take('Staying up to date', x.i, 'nearest v3 · v2 · v1 · the site kept current, its earlier versions still open')
+    x = nearest(r.vs); take('Staying up to date', x.i, 'nearest v4 · v3 · v2 · v1 · the site kept current, its earlier versions still open')
     { const five = out.filter(Boolean).map(o => o.i), mid = five.reduce((s, i) => [s[0] + ct[i][0] / 5, s[1] + ct[i][1] / 5], [0, 0])
       const y = [...free].map(i => ({ i, n: five.filter(j => seamN(C[i], C[j])).length, d: Math.hypot(ct[i][0] - mid[0], ct[i][1] - mid[1]) })).sort((a, b) => b.n - a.n || a.d - b.d || a.i - b.i)[0]
       take('Self-healing', y.i, y.n ? `sharing a seam with ${y.n} of the five it watches · they are kept running from here` : 'nearest the middle of the five it watches · they are kept running from here') }
     return out }
-  if (process.env.SWEEP !== '0' && process.env.CARDS !== 'only') {
+  if (process.env.SWEEP !== '0' && process.env.CARDS !== 'only' && want('sweep')) {
     const SW = [[390, 844, true], [375, 667, true], [430, 932, true], [844, 390, true], [1440, 900, false]], bad = [], seen = { n: 0, recut: 0, slow: 0, scroll: 0, covered: 0, coveredIdeas: 0, coveredAt: {} }, ts = Date.now()
     for (const [w, h, mobile] of SW) { await view({ id: 'sweep', w, h, mobile }); await open('')
       for (const key of KEYS) for (const crossed of [false, true]) {
@@ -1184,7 +1215,7 @@ try {
       if (!cons.length) return; cons.sort((a, c) => a - c); const p02 = +cons[Math.floor(cons.length * .02)].toFixed(2), o = out[group] ||= { n: 0, p02: 99, px: 99, text: '' }
       o.n++; if (p02 < o.p02) { o.p02 = p02; o.text = label.slice(0, 30) } o.px = Math.min(o.px, px) }
     if (sels.includes('.verse')) for (const w of HOME.words) if (w.shown) add(w.title ? 'title' : 'poem', w.t, [[w.box[0] + w.d[0], w.box[1] + w.d[1], w.box[2], w.box[3]]], [243, 239, 230], 1, [], true, parseFloat(w.font.split(' ')[2]))
-    for (const [q, group] of [['#tools', 'idea'], ['#why', 'chain'], ['.cap', 'caption'], ['#year', 'date'], ['header h1', 'name'], ['#where', 'where'], ['header nav', 'nav'], ['.vs', 'switch']]) { if (!sels.includes(q)) continue
+    for (const [q, group] of [['#back', 'yield'], ['#piece', 'yield'], ['#tools', 'idea'], ['#why', 'chain'], ['.cap', 'caption'], ['#year', 'date'], ['header h1', 'name'], ['#where', 'where'], ['header nav', 'nav'], ['.vs', 'switch']]) { if (!sels.includes(q)) continue
       const root = document.querySelector(q), tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
       for (let n; (n = tw.nextNode());) { if (!n.data.trim()) continue; const el = n.parentElement, cs = getComputedStyle(el); if (cs.visibility === 'hidden' || el.closest('[hidden]')) continue
         let col = rgba(cs.color), op = col[3], bgs = [], clip = [0, 0, innerWidth, innerHeight]
@@ -1192,7 +1223,7 @@ try {
           if (s.overflowY !== 'visible' || s.overflowX !== 'visible') { const r = e.getBoundingClientRect(); clip = [Math.max(clip[0], r.left), Math.max(clip[1], r.top), Math.min(clip[2], r.right), Math.min(clip[3], r.bottom)] } }
         if (op < .05) continue
         const r = document.createRange(); r.selectNodeContents(n); const rs = [...r.getClientRects()].map(q => { const l = Math.max(q.left, clip[0]), t = Math.max(q.top, clip[1]); return [l, t, Math.min(q.right, clip[2]) - l, Math.min(q.bottom, clip[3]) - t] }).filter(q => q[2] > 0 && q[3] > 0)
-        add(group, n.data.trim(), rs, col, op, bgs, false, parseFloat(cs.fontSize)) } }
+        add(group, n.data.trim(), rs, col, op, bgs, q === '#back', parseFloat(cs.fontSize)) } }
     HOME.draw(); return out }`
   const reads = async label => { const bad = [], seen = new Set(), worst = READS.worst
     const note = (where, m) => { for (const [k, o] of Object.entries(m)) { seen.add(k); if (!worst[k] || o.p02 < worst[k].p02) worst[k] = { ...o, where: label + ' ' + where }
@@ -1200,13 +1231,18 @@ try {
     const measure = sels => cdp.eval(`(${MEASURE})(${JSON.stringify(sels)})`), STONE = ['.verse', '.cap', '#year', 'header h1', '#where', 'header nav', '.vs']
     await open(''); await settled(); await park(); await cdp.eval('HOME.still = true'); await sleep(300); await cdp.eval('HOME.ground()')
     note('at rest', await measure(STONE))
-    for (const [k] of IDEAS42.entries()) { await cdp.eval(`document.querySelector('#keys button[data-k="${k}"]').click()`); await waitFor(() => cdp.eval(`HOME.open === ${k} && HOME.hereReadyNow`), 'idea', 100, 60); await sleep(400); await cdp.eval('HOME.finishCard(); HOME.cardResnap()'); await cdp.eval('HOME.ground()')
+    let taps = 0; const plans = await cdp.eval('HOME.plans')
+    for (const [i, p] of plans.entries()) { if (!p || !p.steps || p.kind === 'title') continue
+      for (const [k, st] of p.steps.entries()) { if (st.t === 'move' || st.t === 'idea' || st.t === 'year') continue
+        if (!(await cdp.eval(`HOME.yieldAt(${i}, ${k})`))) continue; taps++; await cdp.eval('HOME.ground()'); note(`facet ${i} tapped (${k + 1})`, await measure(VP.mobile ? ['#piece'] : [...STONE, '#back'])) } } // 43 c: on a phone the piece is in the card, on its own ground; the stone may have stepped aside under it, so its labels are read at rest
+    await cdp.eval('HOME.hideWin()')
+    for (const [k] of IDEAS42.entries()) { await cdp.eval(`document.querySelector('#keys button[data-k="${k}"]').click()`); await waitFor(() => cdp.eval(`HOME.open === ${k} && HOME.hereReadyNow`), 'idea', 100, 60); await sleep(400); await cdp.eval('HOME.finishCard()'); await cdp.eval('HOME.ground()')
       note(`idea ${k} open`, await measure(VP.mobile ? ['#tools'] : ['.verse', '#tools', 'header h1', '#where', 'header nav', '.vs'])); await key('Escape') }
-    await cdp.eval('HOME.openWhy()'); await sleep(D('why-ms') + 400); await cdp.eval('HOME.finishCard(); HOME.cardResnap()'); note('the chain open', await measure(VP.mobile ? ['#why'] : ['#why', 'header h1', 'header nav', '.vs'])); await cdp.eval('HOME.closeWhy()'); await sleep(300)
+    await cdp.eval('HOME.openWhy()'); await sleep(D('why-ms') + 400); await cdp.eval('HOME.finishCard()'); note('the chain open', await measure(VP.mobile ? ['#why'] : ['#why', 'header h1', 'header nav', '.vs'])); await cdp.eval('HOME.closeWhy()'); await sleep(300)
     await cdp.eval('HOME.still = false')
-    const want = ['poem', 'title', 'caption', 'date', 'name', 'where', 'nav', 'switch', 'idea', 'chain'], missing = want.filter(k => !seen.has(k))
-    READS.all.push(label)
-    check(!bad.length && !missing.length, `${label}: the home reads: every text at rest, with each idea open and with the chain open keeps AA against the pixels behind it (98% of them), 11px and up`, bad.slice(0, 5).join(' | ') || 'not measured: ' + missing.join(', ')) }
+    const want = ['poem', 'title', 'caption', 'date', 'name', 'where', 'nav', 'switch', 'yield', 'idea', 'chain'], missing = want.filter(k => !seen.has(k))
+    READS.all.push(label + ' ' + taps + ' taps')
+    check(!bad.length && !missing.length, `${label}: the home reads: every text at rest, with each of ${taps} facets' pieces shown, with each idea open and with the chain open keeps AA against the pixels behind it (98% of them), 11px and up`, bad.slice(0, 5).join(' | ') || 'not measured: ' + missing.join(', ')) }
 
   /* 43 c (11 Nov): on a phone whatever a tap opens is one card cut like a facet, turning over out of the facet that gave it. Carried from
      studies/43/check.mjs: it opens from a real touch; every text in it reads at AA against the rendered pixels behind it (a screenshot with the
@@ -1226,10 +1262,11 @@ try {
   const focusName = () => cdp.eval(`(() => { const a = document.activeElement; return !a || a === document.body ? 'body' : a.id ? '#' + a.id : a.closest('#keys') ? 'key ' + a.dataset.k : a.tagName.toLowerCase() })()`)
   const tracks = () => cdp.eval('window.__T || []')
   const opener = async (kind, k) => {
+    if (kind === 'piece') { const L = await cdp.eval(`(() => { const out = []; HOME.plans.forEach((p, i) => { if (!p || ['idea', 'year', 'title'].includes(p.kind) || !p.steps) return
+      const s = p.steps[Math.min(HOME.depth(i), p.steps.length - 1)]; if (!s || s.t === 'move') return; const pt = HOME.tapPoint(i); if (pt) out.push({ i, pt, t: s.t }) }); return out })()`); if (!L.length) throw new Error('no piece facet'); return L[0] }
     if (kind === 'idea') return cdp.eval(`HOME.tapIdea(${k})`)
     return { pt: await cdp.eval(`(() => { const r = document.querySelector('#where').getBoundingClientRect(); return [r.left + Math.min(60, r.width / 2), r.top + r.height / 2] })()`), i: -1 } }
-  const openCard = async (kind, label, k) => { const o = await opener(kind, k), n0 = (await tracks()).length, seq0 = await cdp.eval('HOME.seq'); await tap(o.pt); await cardSettle(label); await liftDone(); return { o, c: await cardNow(), n0, seq0 } }
-  const liftDone = () => waitFor(async () => { const c = await cardNow(); return !c.cue || !c.cue.lift || c.cue.lift.done }, 'the lift to end', 60) // 44 d: the words settle back before anything is read
+  const openCard = async (kind, label, k) => { const o = await opener(kind, k), n0 = (await tracks()).length, seq0 = await cdp.eval('HOME.seq'); await tap(o.pt); await cardSettle(label); return { o, c: await cardNow(), n0, seq0 } }
   const readCard = async label => {
     await cdp.eval('HOME.lamp(innerWidth * .7, innerHeight * .2)'); await sleep(300)
     const T = await cdp.eval('HOME.cardTexts()')
@@ -1256,8 +1293,13 @@ try {
     check(c0.more === scrolls, `${label}: the foot ${scrolls ? 'comes to a point while there is more' : 'is flat: everything is in view'}`, `more ${c0.more}, scrolls ${scrolls}`)
     if (!scrolls) return
     const mid = await cdp.eval(`(() => { const r = document.querySelector('.card-slot > *').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.height] })()`)
-    let last = -1; for (let k = 0; k < 40; k++) { const st = await cdp.eval(`document.querySelector('.card-slot > *').scrollTop`); if (st === last) break; last = st
-      await cdp.send('Input.synthesizeScrollGesture', { x: mid[0], y: mid[1], yDistance: -Math.round(mid[2] * .7), gestureSourceType: 'touch', speed: 2400, preventFling: true }); await sleep(120) }
+    // a finger's own events, down, along and up (26 Nov; it was Input.synthesizeScrollGesture, which moves nothing in a headless shell: the card
+    // scrolls under a finger there as anywhere, and these two checks had been failing in that browser for the tool's sake)
+    let last = -1; for (let k = 0; k < 120; k++) { const st = await cdp.eval(`document.querySelector('.card-slot > *').scrollTop`); if (st === last) break; last = st
+      const y0 = mid[1] + mid[2] * .38, far = mid[2] * .76
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: mid[0], y: y0 }] })
+      for (let i = 1; i <= 8; i++) { await sleep(14); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: mid[0], y: y0 - far * i / 8 }] }) }
+      await sleep(60); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(260) }
     await sleep(200)
     const end = await cdp.eval(`(() => { const e = document.querySelector('.card-slot > *'), r = e.getBoundingClientRect(), w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let last = null; for (let n; (n = w.nextNode());) if (n.data.trim() && n.parentElement.getClientRects().length && !n.parentElement.closest('[hidden]')) last = n
       const q = document.createRange(); q.selectNodeContents(last); const b = [...q.getClientRects()].pop(); return { at: e.scrollTop + e.clientHeight >= e.scrollHeight - 1, lastIn: b.bottom <= r.bottom + 1 && b.top >= r.top - 1, more: HOME.card.more } })()`)
@@ -1269,18 +1311,19 @@ try {
     await cdp.eval(`window.__T = []; document.addEventListener('home:track', e => window.__T.push(JSON.parse(JSON.stringify(e.detail))))`)
     const ideaK = HOME_IDEAS.findIndex(I => I.name === 'Context'), side = VP.id === 'side'
     await shot(`card-${VP.id}-rest.png`)
-    for (const kind of ['idea', 'chain']) { // 12 Nov: no piece card; a facet of his work crosses (doorsHold)
+    for (const kind of ['piece', 'idea', 'chain']) {
       const label = `${tag} 43 c ${kind}`, before = await restPic()
       if (kind === 'idea') { await cdp.eval('HOME.cardClock = 0.4'); const o = await opener('idea', ideaK); await tap(o.pt); await waitFor(() => cdp.eval('HOME.card.open && Math.abs(HOME.card.t - .4) < .01'), 'mid-turn'); await sleep(200)
         const m = await cardNow(); check(m.motion === 'c' && /rotate3d/.test(m.transform), `${label}: part way, the facet is turning over (${m.transform.slice(0, 60)}…)`, m.transform)
         await shot(`card-${VP.id}-turn.png`); await cdp.eval('HOME.cardClock = null'); await cardSettle(label); await key('Escape'); await cardSettle(label, false); await cdp.eval('document.activeElement && document.activeElement.blur()'); await restPic() }
       const { o, c, n0, seq0 } = await openCard(kind, label, ideaK)
-      const single = await cdp.eval(`document.querySelectorAll('#card.on').length === 1 && !!document.querySelector('.card-slot > #${kind === 'idea' ? 'tools' : 'why'}') && !document.querySelector('#piece, #back')`)
+      const single = await cdp.eval(`document.querySelectorAll('#card.on').length === 1 && !!document.querySelector('.card-slot > #${kind === 'idea' ? 'tools' : kind === 'chain' ? 'why' : 'piece'}') && +getComputedStyle(document.querySelector('#back')).opacity === 0`)
       check(c.open && c.kind === kind && c.on && c.mode && single && c.poly.every(([x, y]) => x >= -1 && y >= -1 && x <= VP.w + 1 && y <= VP.h + 1), `${label}: a touch opens it as one card, wholly on screen`, JSON.stringify({ open: c.open, kind: c.kind, single }))
       check(c.focusIn, `${label}: focus goes into the card`, await focusName())
       const T = await tracks(), t = T[T.length - 1]
       if (kind === 'idea') check(T.length === n0 + 1 && t.name === 'tools_open' && t.params.idea === 'Context' && t.params.via === 'facet' && Object.keys(t.params).length === 2, `${label}: tools_open { idea, via: facet }, as before`, JSON.stringify(t))
       if (kind === 'chain') check(T.length === n0 + 1 && t.name === 'line_open' && 'phase' in t.params && Object.keys(t.params).length === 1, `${label}: line_open { phase }, as before`, JSON.stringify(t))
+      if (kind === 'piece') { const l = await cdp.eval('HOME.last'); check(T.length === n0 && l && l.seq === seq0 + 1 && l.i === o.i && l.kind === o.t, `${label}: the piece is said as before (${o.t}); a piece sends no event, as before`, JSON.stringify(l)) }
       if (kind === 'chain') await sleep(3200) // the readings it lights as it opens (36 c's echo) have faded
       await shot(`card-${VP.id}-${kind}.png`)
       await readCard(label); await reachCard(label)
@@ -1309,137 +1352,13 @@ try {
         await cdp.eval('HOME.cardClock = 0.5'); const o = await opener('idea', ideaK); await tap(o.pt); await waitFor(() => cdp.eval('HOME.card.open && Math.abs(HOME.card.t - .5) < .01'), 'half way')
         const m = await cardNow(); check(m.motion === 'fade' && m.transform === 'none' && m.opacity > .3 && m.opacity < .7, `${label}: half way it is a crossfade (opacity ${m.opacity}, nothing turns)`, JSON.stringify({ motion: m.motion, transform: m.transform, opacity: m.opacity }))
         await cdp.eval('HOME.cardClock = null'); await cardSettle(label); await key('Escape'); await cardSettle(label, false); sameRest(before, await restPic(), `${label} after Escape`); await reduceMotion(false) } }
-    await cdp.eval('HOME.still = false')
-    await cueHold(tag) }
-  /* 44 a with d (13 Nov, Kahran: "i think i like something a and d"): the card says there is more. Carried from studies/44/check.mjs, run on
-     both phone screens for each of the six ideas and the chain:
-       qfacet  while words lie below the room, the point is a facet: drawn, standing at cue-contrast or better against the card's ground (its
-               ink computed, and its rendered pixels over plain ground, the cue shown then hidden), its button at least 44px and labelled
-       qpage   one press on it (and, for Context and the chain, its key by Shift+Tab then Enter, and Page Down in the card) turns exactly one
-               whole-line screenful: the first line not wholly seen becomes the top, no line cut at the top or the foot; at the end no cue
-       qfits   with everything in view (the words cut short after it opened), no cue and no button
-       qlift   as it settles open the words lift once (by the hidden next line) and come back to the start; a re-snap does not lift them again;
-               under reduced motion they never lift
-       qwords  no words in the cue: the button's only name is its screen-reader label, no text in the cut (and at 1440x900 none of it: deskNoCard) */
-  const scroller = `document.querySelector('.card-slot > *')`
-  const cueState = () => cdp.eval(`(() => { const e = ${scroller}, c = HOME.card, g = document.querySelector('#card g.cue'), b = document.querySelector('#card .card-more'), r = b.getBoundingClientRect()
-    const r0 = e.getBoundingClientRect().top, wk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let last = 0; for (let n; (n = wk.nextNode());) if (n.data.trim()) { const q = document.createRange(); q.selectNodeContents(n); for (const x of q.getClientRects()) if (x.height) last = Math.max(last, x.bottom - r0 + e.scrollTop) }
-    return { top: e.scrollTop, more: last - e.scrollTop - e.clientHeight > 1, cue: c.cue, drawn: g ? g.querySelectorAll('.cue-facet').length : 0, btn: !b.hidden && b.getClientRects().length > 0, bw: r.width, bh: r.height,
-      label: b.getAttribute('aria-label') || '', btext: b.textContent, gtext: g ? g.textContent + g.querySelectorAll('text').length : '' } })()`)
-  const wholeLines = () => cdp.eval(`(() => { const e = ${scroller}, top = e.getBoundingClientRect().top, st = e.scrollTop, room = e.clientHeight, L = []
-    const walk = n => { if (n.nodeType === 3 && n.textContent.trim()) { const r = document.createRange(); r.selectNodeContents(n); for (const q of r.getClientRects()) if (q.height) L.push([q.top - top + st, q.bottom - top + st]) } else n.childNodes.forEach(walk) }
-    walk(e); const vis = L.filter(([t, b]) => b > st + .5 && t < st + room - .5)
-    return { st, room, sliced: vis.filter(([t, b]) => t < st - 1 || b > st + room + 1).length, first: vis.length ? Math.min(...vis.map(([t]) => t)) : null, firstUnseen: (L.filter(([t, b]) => b > st + room + .5).sort((a, b) => a[0] - b[0])[0] || [null])[0] } })()`)
-  const quietTop = async () => { let last = null; for (let i = 0; i < 40; i++) { const t = await cdp.eval(`${scroller}.scrollTop`); if (t === last) return t; last = t; await sleep(90) } return last }
-  const cuePixels = async () => { // the cue's own pixels against the card's ground: the frame with it, the frame without it
-    await cdp.eval('HOME.lamp(innerWidth * .7, innerHeight * .2)'); await sleep(300); const A = await shotNow()
-    await cdp.eval(`(() => { const s = document.createElement('style'); s.id = 'hide44'; s.textContent = '#card g.cue { visibility: hidden !important; }'; document.head.append(s) })()`); await sleep(120)
-    const B = await shotNow(); await cdp.eval(`document.getElementById('hide44').remove()`); await sleep(80)
-    const c = await cardNow(), gr = (/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(c.ground.split('),').pop()) || []).slice(1).map(Number), [x, y, w, h] = c.rect, s = A.w / VP.w, R = []
-    for (let py = Math.max(0, Math.floor(y * s)); py < Math.min(A.h, Math.ceil((y + h) * s)); py++) for (let px = Math.max(0, Math.floor(x * s)); px < Math.min(A.w, Math.ceil((x + w) * s)); px++) {
-      const k = (py * A.w + px) * 4, a = [A.d[k], A.d[k + 1], A.d[k + 2]], b = [B.d[k], B.d[k + 1], B.d[k + 2]]
-      if (Math.max(...a.map((v, j) => Math.abs(v - b[j]))) <= 2) continue // not the cue
-      if (gr.length === 3 && pRatio(b, gr) > 1.15) continue // over words or the rim: only its pixels over plain ground are measured
-      R.push(pRatio(a, gr.length === 3 ? gr : b)) }
-    R.sort((p, q) => p - q); return { n: R.length, p90: R.length ? R[Math.floor(R.length * .9)] : 0, gr } }
-  const CUE = { cards: 0, pages: 0, lifts: 0, worst: 99 }
-  const cueHold = async tag => {
-    const need = Number(DEF['cue-contrast']), side = VP.id === 'side'
-    await reduceMotion(false); await open(''); await cdp.eval('HOME.whyReady().then(() => HOME.hereFor()).then(() => true)'); await settled(); await cdp.eval('HOME.still = true; document.activeElement && document.activeElement.blur()'); await sleep(300)
-    const kinds = [...HOME_IDEAS.map((I, k) => ['idea', k, I.name]), ['chain', -1, 'the chain']]
-    for (const [kind, k, name] of kinds) {
-      const label = `${tag} 44 ${name}`, full = name === 'Context' || kind === 'chain', lifts0 = await cdp.eval('HOME.cueLifts || 0')
-      const o = await opener(kind, k); if (!o || !o.pt) { check(false, `${label}: a place to open it`); continue }
-      await tap(o.pt); await cardSettle(label); if (kind === 'chain') await sleep(3200); await liftDone(); CUE.cards++
-      const c0 = await cardNow(), s0 = await cueState(), scrolls = s0.more, L = c0.cue && c0.cue.lift
-      // qlift: once on open, back at the start
-      check(scrolls ? !!L && L.peak >= 8 && L.done === true && c0.scroll.top === 0 && (await cdp.eval('HOME.cueLifts || 0')) - lifts0 === 1 : !L, `${label}: ${scrolls ? `as it opened the words lifted once (${L && L.peak}px, the hidden next line) and came back to the start` : 'everything in view: the words did not lift'}`, JSON.stringify({ scrolls, lift: L, top: c0.scroll.top }))
-      if (L) CUE.lifts++
-      await cdp.eval('HOME.cardResnap()'); await sleep(1300); const c1 = await cardNow()
-      check((await cdp.eval('HOME.cueLifts || 0')) - lifts0 === (scrolls ? 1 : 0) && c1.scroll.top === 0, `${label}: a re-snap does not lift the words again`, JSON.stringify({ lifts: (await cdp.eval('HOME.cueLifts || 0')) - lifts0, top: c1.scroll.top }))
-      // qwords
-      check(!s0.btext.trim() && !s0.gtext.replace(/0$/, '').trim() && s0.gtext.endsWith('0') && /\S/.test(s0.label), `${label}: no words in the cue: its button is named for a screen reader only (“${s0.label}”)`, JSON.stringify({ text: s0.btext, cut: s0.gtext, label: s0.label }))
-      // qfacet
-      if (scrolls) { const ink = c0.cue && c0.cue.ink, P = await cuePixels(), inkR = ink && P.gr.length === 3 ? pRatio(ink, P.gr) : 0; CUE.worst = Math.min(CUE.worst, P.p90)
-        check(s0.cue && s0.cue.shown && s0.drawn === 1 && s0.btn && s0.bw >= 44 && s0.bh >= 44 && /\S/.test(s0.label), `${label}: words lie below: the point is a facet, its button ${s0.bw}x${s0.bh}px and labelled`, JSON.stringify({ shown: s0.cue && s0.cue.shown, drawn: s0.drawn, btn: s0.btn, w: s0.bw, h: s0.bh, label: s0.label }))
-        check(inkR >= need - .005 && P.n >= 20 && P.p90 >= need - .05, `${label}: the facet stands against the card's ground at ${need}:1 or better (its ink ${inkR.toFixed(2)}:1; rendered, ${P.p90.toFixed(2)}:1 at the 90th percentile of ${P.n} pixels over plain ground)`, `ink ${inkR.toFixed(2)}, pixels ${P.p90.toFixed(2)} of ${P.n}`)
-        if (kind === 'idea' && k === HOME_IDEAS.findIndex(I => I.name === 'Context') && !side) await shot('cue-phone-top.png') }
-      else check(!s0.btn && !s0.drawn, `${label}: everything in view: no cue, no button`, JSON.stringify(s0))
-      // qpage
-      if (scrolls) for (const via of full ? ['tap', 'key', 'pagedown'] : ['tap']) {
-        await cdp.eval('HOME.cardResnap()'); await sleep(200); let ok = true, why = '', n = 0
-        for (; n < 30; n++) { const a = await cueState(); if (!a.more) break; const w0 = await wholeLines(); CUE.pages++
-          if (via === 'tap') { const b = await cdp.eval(`(() => { const r = document.querySelector('#card .card-more').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })()`); await tap(b) }
-          else if (via === 'key') { await cdp.eval(`${scroller}.focus({ preventScroll: true })`); await key('Tab', { modifiers: 8 }); const f = await cdp.eval('document.activeElement && document.activeElement.className'); if (f !== 'card-more') { ok = false; why = 'Shift+Tab from the card lands on ' + f; break } await key('Enter') }
-          else { await cdp.eval(`${scroller}.focus({ preventScroll: true })`); await key('PageDown') }
-          await sleep(150); await quietTop(); const w1 = await wholeLines()
-          if (n === 0 && via === 'tap' && kind === 'idea' && k === HOME_IDEAS.findIndex(I => I.name === 'Context') && !side) await shot('cue-phone-page.png')
-          if (w1.st <= w0.st + 1) { ok = false; why = `page ${n + 1}: did not move (${w0.st} → ${w1.st})`; break }
-          if (w1.sliced) { ok = false; why = `page ${n + 1}: ${w1.sliced} line(s) cut at the top or the foot`; break }
-          if (w0.firstUnseen == null || Math.abs(w1.first - w0.firstUnseen) > 1.5) { ok = false; why = `page ${n + 1}: the new top ${w1.first} is not the first line not wholly seen before (${w0.firstUnseen})`; break } }
-        const e = await cueState(), pe = e.more ? null : await cuePixels()
-        check(ok && n > 0 && !e.more && !e.btn && !e.drawn && pe.n === 0, `${label}: ${via === 'tap' ? 'a press on its facet' : via === 'key' ? 'its key (Shift+Tab, Enter)' : 'Page Down in the card'} turns one whole-line screenful at a time to the end (${n}), and there the cue is gone`, why || JSON.stringify({ n, more: e.more, btn: e.btn, drawn: e.drawn, pixels: pe && pe.n })) }
-      // qfits: the words cut short, everything in view
-      if (scrolls) { await cdp.eval(`(() => { const e = ${scroller}; e.scrollTop = 0; window.__cut44 = []; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), T = []; for (let n; (n = w.nextNode());) if (n.data.trim()) T.push(n)
-          for (const n of T.reverse().slice(0, -1)) { if (e.scrollHeight <= e.clientHeight - 4) break; window.__cut44.push([n, n.data]); n.data = '' }
-          [...e.querySelectorAll('svg, canvas, img')].forEach(n => { if (e.scrollHeight > e.clientHeight - 4) { window.__cut44.push([n, null, n.style.display]); n.style.display = 'none' } }) })()`)
-        await cdp.eval('HOME.cardResnap()'); await sleep(200); const f = await cueState()
-        check(!f.more && !f.btn && !f.drawn && !(f.cue && f.cue.shown), `${label}: everything in view: no cue and no button`, JSON.stringify({ more: f.more, btn: f.btn, drawn: f.drawn })) }
-      await key('Escape'); await cardSettle(label, false); await cdp.eval(`(window.__cut44 || []).forEach(([n, d, v]) => d == null ? (n.style.display = v) : (n.data = d)); window.__cut44 = []; document.activeElement && document.activeElement.blur()`) }
-    { const label = `${tag} 44 reduced motion`; await reduceMotion(true); await open(''); await cdp.eval('HOME.still = true'); const lifts0 = await cdp.eval('HOME.cueLifts || 0'), ideaK = HOME_IDEAS.findIndex(I => I.name === 'Context')
-      const o = await opener('idea', ideaK); await tap(o.pt); await cardSettle(label); await sleep(1300); const c = await cardNow(), s = await cueState()
-      check(s.more && !(c.cue && c.cue.lift) && (await cdp.eval('HOME.cueLifts || 0')) === lifts0 && c.scroll.top === 0 && s.btn, `${label}: the words never lift; the facet is there`, JSON.stringify({ more: s.more, lift: c.cue && c.cue.lift, top: c.scroll.top, btn: s.btn }))
-      await key('Escape'); await cardSettle(label, false); await reduceMotion(false); await cdp.eval('HOME.still = false') } }
-  /* and at 1440x900, nothing of the card: the idea's panel and the chain as they were (the floating piece retired 12 Nov) */
-  const deskNoCard = async tag => { await open(''); await cdp.eval('HOME.whyReady().then(() => HOME.hereFor()).then(() => true)'); const out = []
-    const at = await cdp.eval('HOME.tapIdea(0)'); await tap(at.pt); await sleep(500); out.push(await cdp.eval(`({ idea: document.querySelector('#tools').classList.contains('on') && document.querySelector('#tools').parentElement === document.body, card: !!document.querySelector('#card.on') })`)); await key('Escape')
-    await tapEl('#where'); await waitFor(() => cdp.eval(`document.body.classList.contains('why')`), 'the chain', 100); await sleep(500); out.push(await cdp.eval(`({ chain: document.querySelector('#why').parentElement.id === 'app', card: !!document.querySelector('#card.on') })`))
-    check(out.length === 2 && out.every(o => !o.card && (o.idea ?? o.chain)), `${tag}: on a desktop nothing opens as a card: the idea's panel and the chain are as they were`, JSON.stringify(out))
-    const q = await cdp.eval(`({ btn: (() => { const b = document.querySelector('#card .card-more'); return !!b && !b.hidden && b.getClientRects().length > 0 })(), cue: document.querySelectorAll('#card g.cue *').length, state: HOME.card.cue, lifts: HOME.cueLifts || 0 })`)
-    check(!q.btn && !q.cue && !q.state && !q.lifts, `${tag}: and none of 44's cue: no facet, no button, no lift`, JSON.stringify(q)) }
-  /* 12 Nov, the doors (Kahran: "I want the facets to just take you to other poems … The cards can just be the context cards"). Every facet
-     that is not an idea, the title or the date, tapped once from rest, crosses at once to exactly its plan's pair: the first state after the
-     tap is the crossing, expecting that pair, and it lands there. And nothing of its piece is on the page, at the tap or through the
-     crossing: no #piece or #back, no card open, and no text anywhere outside the parts the home always has (the poem, the mat, the caption,
-     the date, the switch, the chain, the idea panel, the keys). The glimpse needs no reader of its own: drawWorld paints one only at rest,
-     and the door leaves rest at once */
-  const PIECE = `(() => { const KNOWN = '#read, #mat, #cap, #year, .vs, #why, #tools, #keys, #idea, noscript, script, style', out = [], on = !!document.querySelector('#card.on')
-    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let n; (n = tw.nextNode());) { if (!n.data.trim()) continue; const p = n.parentElement; if (p.closest(KNOWN) || (!on && p.closest('#card'))) continue; out.push(n.data.trim().slice(0, 40)) }
-    const c = HOME.card; return { foreign: out, card: !!(c.open || c.kind || on), el: !!document.querySelector('#piece, #back'), at: HOME.at, busy: HOME.busy, expect: HOME.expect, key: HOME.world && HOME.world.key } })()`
-  const doorsHold = async (label, plans, q = '') => {
-    const ids = plans.map((p, i) => p && p.to ? i : -1).filter(i => i >= 0), wrong = [], shown = [], lands = []; let shotDone = false
-    const arrive = async () => { await open(q); if (q) await waitFor(() => cdp.eval('HOME.world.arrived'), 'arrival', 200) }
-    for (const i of ids) { const want = plans[i].to; await arrive(); await park()
-      const pt = await cdp.eval(`HOME.tapPoint(${i}, true)`); if (!pt) { wrong.push(`#${i}: no place to tap clear of the door lines: a dead facet`); continue } // a door line's row is its door's, at home too
-      const from = await cdp.eval('HOME.world.key'), t0 = Date.now(); await tapAt(pt[0], pt[1]); doorsN++
-      let first = null, last = null, bad = null
-      while (Date.now() - t0 < 25000) { const s = await cdp.eval(PIECE); last = s
-        if (!bad && (s.foreign.length || s.card || s.el)) bad = s
-        if (!first && s.busy) first = { ...s, ms: Date.now() - t0 }
-        if (first && !shotDone && SHOTS && Date.now() - t0 > first.ms + 700) { shotDone = true; await shot(`door-${VP.id}-mid.png`) }
-        if (!s.busy && s.at === 'world' && s.key !== from) break
-        if (!first && Date.now() - t0 > 1500) break
-        await sleep(40) }
-      if (!first || first.expect !== want || first.ms > 1200) wrong.push(`#${i}: ${first ? 'crossed toward ' + first.expect + ' after ' + first.ms + 'ms' : 'did not cross'}, its pair ${want}`)
-      else if (!last || last.key !== want) lands.push(`#${i}: ${last && last.busy ? 'still crossing after 25s' : 'came to rest on ' + (last && last.key + ' (' + last.at + ')')}, its pair ${want}`)
-      if (bad) shown.push(`#${i}: ${bad.el ? 'a piece element' : bad.card ? 'a card' : 'text “' + bad.foreign[0] + '”'}`) }
-    check(ids.length > 0 && !wrong.length && !lands.length, `${label}: each of ${ids.length} facets of his work, tapped once from rest, crosses at once to exactly its plan's pair`, [...wrong, ...lands].slice(0, 4).join(' | '))
-    check(ids.length > 0 && !shown.length, `${label}: and nothing of its piece is on the page, at the tap or through the crossing (no piece, no card, no text beyond the home's own)`, shown.slice(0, 4).join(' | '))
-    await arrive() }
-  /* and nothing at rest changed: with REST_REF=<commit> the home at rest is that commit's, pixel for pixel (REST_REF=d25ea66 is the home the
-     day of the ruling, its pieces still on: passed 12 Nov, and red under MUTATE=drest). It reads the old home from git history, which a clean
-     copy does not have and which stops being the right answer the day rest changes on purpose, so it is asked for, not standing */
-  const REST_REF = process.env.REST_REF || ''
-  const refBytes = Object.fromEntries([['/', 'index.html'], ['/v3/stone.js', 'v3/stone.js'], ['/v3/stone.css', 'v3/stone.css'], ['/v3/defaults.json', 'v3/defaults.json']]
-    .map(([u, f]) => { const r = REST_REF ? spawnSync('git', ['show', REST_REF + ':' + f], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }) : { status: 1 }; return [u, r.status === 0 ? r.stdout : null] }))
-  const restShot = async () => { await settled(); await park(); await cdp.eval('HOME.still = true; document.activeElement && document.activeElement.blur && document.activeElement.blur()')
-    await cdp.eval('HOME.lamp(innerWidth * .7, innerHeight * .2)'); await sleep(1300); await cdp.eval('HOME.ground()'); await sleep(250); return shotNow() }
-  const restSame = async tag => { if (!REST_REF) return; if (Object.values(refBytes).some(v => v == null)) return check(false, `${tag}: ${REST_REF}'s home, to compare the rest state against`)
-    for (const [u, b] of Object.entries(refBytes)) OVER.set(u, b); REFLOAD = true
-    try { await open(''); var A = await restShot() } finally { for (const u of Object.keys(refBytes)) OVER.delete(u); REFLOAD = false }
-    await open(''); const B = await restShot(), d = pixDiff(A, B, VP.w)
-    check(d.n <= 40, `${tag}: at rest the home is ${REST_REF}'s, pixel for pixel (nothing at rest changed with the doors)`, `${d.n} pixels differ (max ${d.max}), first at ${d.first}`)
     await cdp.eval('HOME.still = false') }
+  /* and at 1440x900, nothing of the card: the idea's panel, the floating piece and the chain as they were */
+  const deskNoCard = async tag => { await open(''); await cdp.eval('HOME.whyReady().then(() => HOME.hereFor()).then(() => true)'); const out = []
+    const at = await cdp.eval('HOME.tapIdea(0)'); await tap(at.pt); await sleep(500); out.push(await cdp.eval(`({ idea: document.querySelector('#tools').classList.contains('on') && document.querySelector('#tools').parentElement.id === 'stage', card: !!document.querySelector('#card.on') })`)); await key('Escape') // v4: the panel lives in the stone's stage, not in a card
+    const P = await opener('piece'); await tap(P.pt); await sleep(600); out.push(await cdp.eval(`({ piece: +document.querySelector('#back').style.opacity > .5, card: !!document.querySelector('#card.on') })`))
+    await tapEl('#where'); await waitFor(() => cdp.eval(`document.body.classList.contains('why')`), 'the chain', 100); await sleep(500); out.push(await cdp.eval(`({ chain: document.querySelector('#why').parentElement.id === 'app', card: !!document.querySelector('#card.on') })`))
+    check(out.every(o => !o.card && (o.idea ?? o.piece ?? o.chain)), `${tag}: on a desktop nothing opens as a card: the idea's panel, the floating piece and the chain are as they were`, JSON.stringify(out)) }
   for (const vp of VIEWPORTS) {
     await view(vp); await reduceMotion(false); errors.length = 0; const tag = `${vp.w}x${vp.h}`
     if (process.env.CARDS === 'only') { if (vp.mobile) await cardHold(tag); else await deskNoCard(tag); continue } // a narrow run: the card's checks alone
@@ -1447,11 +1366,11 @@ try {
     const p0 = await cdp.eval('({ how: HOME.how, world: HOME.world, iso: new Date().toISOString().slice(0, 10), where: document.getElementById("where").innerText, hour: new Date().getHours() })')
     const TODAY = '2026-11-08', T0 = truthFor(TODAY, READING, DAYS)
     check(p0.how === 'live' && p0.hour === 16 && p0.world.mode === 'home' && p0.world.photo === T0.photos[0] && p0.world.slug === T0.poems[0], `${tag}: under the pinned clock and sky the stone is today's pair, as pick.js picks it (${p0.world.slug}, ${p0.world.photo.replace('/photos/', '')})`, JSON.stringify(p0))
-    { const paths = first.map(f => f[0]), regs = paths.filter(u => u.startsWith('/v3/regions/')), photos = paths.filter(u => u.startsWith('/photos/'))
+    { const paths = first.map(f => f[0]), regs = paths.filter(u => u.startsWith('/v4/regions/')), photos = paths.filter(u => u.startsWith('/photos/'))
       const total = first.reduce((s, f) => s + f[2], 0), pic = first.filter(f => f[0].startsWith('/photos/')).reduce((s, f) => s + f[2], 0)
       if (vp.id === 'phone') weight = { total, pic, files: first.length, rest: total - pic }
-      const late = ['/v3/here.js', '/poems/related.js', '/v2/flow.js', '/v3/poem-years.json', '/v3/why.js', '/v3/body.js'].filter(u => paths.includes(u))
-      check(!paths.includes('/v3/segments.json') && !paths.some(u => /regions\.json$/.test(u)) && regs.length === 1 && photos.length === 1 && !late.length && total - pic < 300 * 1024,
+      const late = ['/v4/here.js', '/poems/related.js', '/v2/flow.js', '/v4/poem-years.json', '/v4/why.js', '/v4/body.js'].filter(u => paths.includes(u))
+      check(!paths.includes('/v4/segments.json') && !paths.some(u => /regions\.json$/.test(u)) && regs.length === 1 && photos.length === 1 && !late.length && total - pic < 300 * 1024,
         `${tag}: the first screen is quick: ${first.length} files, ${Math.round((total - pic) / 1024)} KB gzipped before the photograph's ${Math.round(pic / 1024)} KB; one photograph and its regions, no segments.json, nothing an idea's facet or the chain reads`, JSON.stringify({ regs, photos, kb: Math.round((total - pic) / 1024) })) }
     await shot(`home-${vp.id}.png`)
     { const c = await cdp.eval('HOME.crop')
@@ -1468,8 +1387,17 @@ try {
 
     // the facets
     const plans = await drawnHold(`${tag} home`)
-    await doorsHold(`${tag} home`, plans) // 12 Nov: each facet of his work is a door, and nothing of its piece shows
-    await restSame(tag)
+    if (!vp.mobile) await probeHold(`${tag} home`) // 43 c: on a phone a piece opens in the card, over the poem by design; its own checks are cardHold's
+    { // the first piece's facet a finger can reach as the facet's own (26 Nov: the day's first one lay wholly under door lines' rows on the upright
+      // phone, where a touch is the door's, so it has no such place; this check took it all the same and tapped nowhere)
+      const work = plans.map((p, i) => p && p.kind !== 'idea' && p.kind !== 'year' && p.kind !== 'title' ? i : -1).filter(i => i >= 0), reach = await cdp.eval(`${JSON.stringify(work)}.filter(i => !!HOME.tapPoint(i))`)
+      const pl = reach.length ? reach[0] : -1, seq0 = await cdp.eval('HOME.seq')
+      check(reach.length > 0, `${tag} home: ${reach.length} of the ${work.length} facets holding a piece have a place of their own for a finger${work.length - reach.length ? ' (the rest lie under door lines, and a touch there is the door\'s)' : ''}`, JSON.stringify({ work, reach }))
+      if (pl >= 0) { await cdp.eval('HOME.dry = true'); const tp = await tapFacet(pl); const last = await nextSeq(seq0); await sleep(400); const s = await cdp.eval('({ at: HOME.at, busy: HOME.busy, win: HOME.win, clash: HOME.clash })')
+        if (!last) console.log('DIAG facet tap ' + JSON.stringify({ pl, kind: plans[pl].kind, tp, more: tp && await cdp.eval(`(() => { const v = document.querySelector('.verse'); return { under: document.elementsFromPoint(${tp ? tp[0] : 0}, ${tp ? tp[1] : 0}).slice(0, 5).map(e => e.tagName + '.' + String(e.className).slice(0, 22) + (e.id ? '#' + e.id : '')), scrollY, verse: [v.classList.contains('scroll'), Math.round(v.scrollTop)], seq: HOME.seq, card: document.body.className, stage: document.getElementById('stage').getBoundingClientRect().height, inner: [innerWidth, innerHeight] } })()`) }))
+        check(last && last.i === pl && s.at === 'stone' && !s.busy && s.win && s.win.text && (vp.mobile ? s.win.card : !s.clash), `${tag} home: a facet gives its piece, ${vp.mobile ? 'in the card (43 c)' : 'clear of the poem'}, and the stone stays`, JSON.stringify({ last, s }))
+        await shot(`home-yield-${vp.id}.png`); await cdp.eval('HOME.dry = false')
+        if (vp.mobile) { await key('Escape'); await cardSettle('the piece', false).catch(() => null) } } } // 43 c: on a phone a piece stays until it is closed
 
     // 38 c: the date facet, and the flight into the years
     { const s = await cdp.eval('HOME.state'), w = await cdp.eval('HOME.world'), rec = XJ.photos.find(p => p.src === w.photo), d = taken(path.join(ROOT, w.photo)), want = MON[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4)
@@ -1501,7 +1429,7 @@ try {
         await tap(at.pt)
         const ok = await waitFor(() => cdp.eval(`HOME.open === ${k} && HOME.openAt === ${at.i} && HOME.hereReadyNow`), 'idea ' + I.name, 250, 60).catch(() => null)
         if (!ok) { wrong.push(`${I.name}: its facet ${at.i} did not open it with this world's words`); await key('Escape'); continue }
-        await sleep(380); if (vp.mobile) await cdp.eval('HOME.finishCard(); HOME.cardResnap()')
+        await sleep(380); if (vp.mobile) await cdp.eval('HOME.finishCard()')
         const st = await panelNow()
         wrong.push(...panelWrong(I, st, want[I.name] || [], s.ideas.find(x => x.k === k)))
         if (!vp.mobile) { clash.push(...panelClash(I.name, st.box, s)) // 43 c: on a phone the idea is the card, which lies over the poem by design; its placement, contrast and closing are cardHold's
@@ -1549,14 +1477,17 @@ try {
 
     // 34 b, opened from the line (36 c): every number recounted, every label re-run
     { await open(''); await settled(); const L = `${tag} 34 b`
-      await openWhy(); await sleep(D('why-ms') + 200); await cdp.eval('HOME.finishCard(); HOME.cardResnap()')
+      await openWhy(); await sleep(D('why-ms') + 200); await cdp.eval('HOME.finishCard()')
       const s = await panel()
       const truth = truthFor(s.model.iso, READING, DAYS); truth.N.skyFields = (s.model.fields || []).length
       P36.setDay(truth.photos[0], truth.poems[0])
       const body = bodyTruth(s.model.iso, READING, DAYS, s.stoneDoors, true)
       check(s.stone.photo === truth.photos[0] && s.stone.slug === truth.poems[0] && s.model.agrees && s.home, `${L}: the chain is about the stone on screen, pick.js's two`, JSON.stringify(s.stone))
       honest(L, s, truth, body, true)
-      check(s.sigs.length >= 7 && s.sigs.every(g => { const t = truth.sig[g.k]; return t && t.moved && t.photo === g.photo && t.poem === g.poem }), `${L}: ${s.sigs.length} signals, each taken away in turn, and without it the two are pickBest's`)
+      // a signal that moves no score at all may only be the place, when no photograph is near enough to be lifted (26 Nov, in Male: until then he had
+      // always been somewhere a photograph was, and this check asked that every signal move a score); it then names the same two, which is true
+      const idle = s.sigs.filter(g => truth.sig[g.k] && !truth.sig[g.k].moved)
+      check(s.sigs.length >= 7 && s.sigs.every(g => { const t = truth.sig[g.k]; return t && t.photo === g.photo && t.poem === g.poem }) && idle.every(g => g.k === 'place' && g.photo === truth.photos[0] && g.poem === truth.poems[0]) && idle.length <= 1, `${L}: ${s.sigs.length} signals, each taken away in turn, and without it the two are pickBest's${idle.length ? ' (the place moves no score today: no photograph is near, and it says the same two)' : ''}`, JSON.stringify(s.sigs.map(g => { const t = truth.sig[g.k]; return !t ? { k: g.k, none: true } : (t.moved || g.k === 'place') && t.photo === g.photo && t.poem === g.poem ? null : { k: g.k, moved: t.moved, says: [g.photo, g.poem], truth: [t.photo, t.poem] } }).filter(Boolean)).slice(0, 600))
       check(s.doors.length > 0 && s.doors.join('|') === s.stoneDoors.map(d => d.phrase).join('|'), `${L}: the door lines it lists are the doors on the stone`)
       const echoed = await cdp.eval('HOME.JN.echoed'), ks = new Set(echoed.map(e => e.k)), bad = echoed.filter(e => !echoOk(e))
       check(ks.size >= 6 && !bad.length, `${L}: 36 c: opening, the sentence turns back into its readings and ${ks.size} of 7 light where the chain reads that value`, JSON.stringify(bad.length ? bad : echoed.map(e => e.reading + '→' + e.text)))
@@ -1576,7 +1507,7 @@ try {
       await masses(`${tag} a world`)
       { await park(); await cdp.eval('HOME.still = true'); await sleep(500); const r = await cdp.eval('HOME.rest()'), bad = r.filter(x => !(x.own < x.other || x.own < .02))
         check(r.length >= 4 && !bad.length, `${tag}: at rest all ${r.length} sampled facets read as this photograph`, bad.slice(0, 4).map(x => `#${x.i} ${x.own} vs ${x.other}`).join(' | ')); await cdp.eval('HOME.still = false') }
-      if (vp.id === 'desk') await doorsHold(`${tag} a world`, await cdp.eval('HOME.plans'), '?w=' + encodeURIComponent(home[0])) // the same door from a world (facetTap's cross); the phones take it from home
+      if (!vp.mobile) await probeHold(`${tag} a world`)
       await crossOnce(`${tag} door line`, 'door', `cross-${vp.id}-door`)
       if (vp.id === 'desk') await crossOnce(`${tag} facet`, 'facet', `cross-${vp.id}-facet`)
       await drawnHold(`${tag} after crossing`) }
@@ -1591,7 +1522,57 @@ try {
   /* B: every state a real visitor can reach, each pinned (the clock, the sky, the time zone, which sources load), at 390x844: today's pair as the
      page resolves it, its six this-world texts word for word against the recount, each idea's panel opened (the general always there, read
      live, nothing missing said); the texts are printed for the record. The first screen's are B1 */
-  if (process.env.CARDS !== 'only') { const sky = (o, cur = {}) => { const j = JSON.parse(FIXTURE); Object.assign(j.current, cur); return JSON.stringify(j) }
+  /* v4 (Study 47): the working beneath the stone, in a load of its own at each size */
+  const workingHold = async tag => { await open(''); await cdp.eval(`document.addEventListener('home:track', e => console.log('TRACK ' + JSON.stringify(e.detail)))`); tracked.length = 0
+    await waitFor(() => cdp.eval(`document.querySelectorAll('#working .step').length === 6`), 'the working', 200)
+    const g = await cdp.eval(`(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)] }, W = document.getElementById('working')
+      return { stone: r('#stone'), stage: r('#stage'), under: r('.under'), ih: innerHeight, over: document.documentElement.scrollWidth - innerWidth, cw: document.documentElement.clientWidth, bitmap: Math.round(document.getElementById('stone').width / Math.min(devicePixelRatio || 1, 2)), inStage: [...document.querySelectorAll('#app, #keys, #tools, #year')].every(e => e.parentElement.id === 'stage'),
+        poem: W.querySelector('.poem h4 a').getAttribute('href'), photo: W.querySelector('figure img').getAttribute('src'), pair: [HOME.world0.poem, HOME.world0.photo], today: HOME.todayKey,
+        near: [...W.querySelectorAll('.near')].map(o => ({ n: o.children.length, first: o.firstElementChild.className })), ideas: [...W.querySelectorAll('.ideas summary b')].map(b => b.textContent),
+        strip: document.querySelector('.under b').textContent, day: document.getElementById('under-day').textContent, text: W.textContent, rest: [...W.querySelectorAll('#rest a')].map(a => a.getAttribute('href')) } })()`)
+    check(g.stone[1] === 0 && g.stone[3] === g.under[1] && g.stage[3] === g.under[1] && g.under[3] === g.ih && g.inStage && g.over <= 0 && g.cw === g.stone[2] && g.bitmap === g.cw, `${tag} the working: the stone ends exactly where the strip begins (${g.under[1]} of ${g.ih}), the strip at the window's foot, everything of the stone's that is fixed to the window inside its stage, nothing wider than the screen, and the stone drawn at the width that is on screen (a scrollbar's room left out)`, JSON.stringify(g).slice(0, 260))
+    check(g.poem === '/poems/' + g.pair[0] + '.html' && g.photo === g.pair[1] && g.today === g.pair[0] + '~' + g.pair[1].replace('/photos/', ''), `${tag} the working: it works out the pair the stone is showing (${g.pair[0]}), today's, from the stone's own day`, JSON.stringify([g.poem, g.photo, g.pair, g.today]))
+    check(g.near.length === 2 && g.near.every(o => o.n >= 1 && o.n <= 5 && o.first === 'is') && JSON.stringify(g.ideas) === JSON.stringify(HOME_IDEAS.map(I => I.name)) && !/learning Kathak|build software|the same machine/.test(g.text) && !/day-?flow/i.test(g.text) && g.strip === 'How today’s photograph and poem were chosen' && g.day.length > 10,
+      `${tag} the working: six steps; the nearest photographs and the nearest poems, recounted by pick.js's own parts, the pick first in each; the six ideas by IDEAS' names, nothing about him before them; the line he took out is not there; the strip names what lies beneath, the day beside it`, JSON.stringify({ near: g.near, ideas: g.ideas, day: g.day }).slice(0, 260))
+    const nav = await cdp.eval(`(() => { const s = document.getElementById('stage').getBoundingClientRect(), n = document.querySelector('#mat nav'), on = a => { const r = a.getBoundingClientRect(); return r.left >= 0 && r.right <= s.right + .5 && r.top >= 0 && r.bottom <= s.bottom + .5 && r.height > 8 }
+      const first = [...n.children].map(a => ({ t: a.textContent, on: on(a) })), rows = new Set([...n.children].map(a => Math.round(a.getBoundingClientRect().top))).size; n.scrollLeft = n.scrollWidth; const last = on(n.lastElementChild); n.scrollLeft = 0
+      const nb = n.getBoundingClientRect(), seen = a => { const r = a.getBoundingClientRect(), x = r.left + r.width / 2; return on(a) && x > nb.left && x < nb.right } // a word the row itself is showing (on a phone the row is narrower than the stone and clips the rest)
+      const tall = Math.min(...[...n.children].filter(seen).map(a => { const r = a.getBoundingClientRect(), x = r.left + r.width / 2, own = e => e === a; let up = 0, dn = 0; for (let d = 1; d < 40 && own(document.elementFromPoint(x, r.top + r.height / 2 - d)); d++) up = d; for (let d = 1; d < 40 && own(document.elementFromPoint(x, r.top + r.height / 2 + d)); d++) dn = d; return up + dn + 1 }))
+      return { first, rows, slides: n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflowX !== 'visible', last, tall } })()`)
+    check(nav.first.length === 9 && nav.first[0].on && (nav.first.every(x => x.on) || (nav.slides && nav.rows === 1 && nav.last)) && nav.rows <= 2 && g.rest.join() === '/poetry.html,/photography.html,/poem-films.html,/projects.html,/lately/,/working-with-me.html,/speaking.html,/archive.html,/about.html' && nav.tall >= (VP.mobile ? 38 : 16),
+      `${tag} the working: the stone's nav holds the site's nine sections, each on the stone, each answering a touch over ${nav.tall}px of height (${nav.slides ? 'one row, moved sideways to reach the last' : nav.rows + (nav.rows > 1 ? ' rows' : ' row')}); the working ends with the same nine`, JSON.stringify({ off: nav.first.filter(x => !x.on).map(x => x.t), rows: nav.rows, slides: nav.slides, last: nav.last, tall: nav.tall, rest: g.rest }))
+    await tapAt(g.under[0] + 60, (g.under[1] + g.under[3]) / 2); const down = await waitFor(() => cdp.eval(`Math.abs(document.getElementById('working').getBoundingClientRect().top) <= 1`), 'the strip', 120).catch(() => null)
+    const seq0 = await cdp.eval('HOME.seq'), pt = await cdp.eval(`(() => { const b = document.querySelector('#working .said').getBoundingClientRect(); return [b.left + 20, b.top + b.height / 2] })()`); await tapAt(pt[0], pt[1]); await sleep(400)
+    const y0 = await cdp.eval('scrollY'); await cdp.eval('document.activeElement && document.activeElement.blur && document.activeElement.blur()'); await key(' '); await sleep(700)
+    const a = await cdp.eval('({ seq: HOME.seq, at: HOME.at, y: scrollY })'); await cdp.eval('scrollTo(0, 0)'); await sleep(250); await cdp.eval('scrollTo(0, innerHeight)'); await sleep(250); await cdp.eval('scrollTo(0, 0)'); await sleep(250)
+    const sent = tracked.filter(x => x.name === 'working_open')
+    check(!!down && a.seq === seq0 && a.at === 'stone' && a.y > y0 && sent.length === 1 && sent[0].params.via === 'strip', `${tag} the working: the strip brings it up over the stone; a touch on it is the working's and the stone hears nothing; lower down Space moves the page and the stone stays; working_open is said once, via strip`, JSON.stringify({ down: !!down, a, y0, seq0, sent }))
+    /* a finger dragged over the stone moves the page; the stone does not take it for a tap (24 Nov, on his phone: "it won't let me scroll down the
+       poems. It thinks it's a tap instead of the scroll": a drag begun on a line of the poem crossed to another poem and the page stayed) */
+    if (VP.mobile) { await open('')
+      const d0 = await cdp.eval(`(() => { const d = [...document.querySelectorAll('.verse .l.shown .door')].find(d => d.getBoundingClientRect().width > 0) || document.querySelector('.verse .l.shown'), r = d.getBoundingClientRect(); return { pt: [r.left + Math.min(r.width, 60) / 2, r.top + r.height / 2], seq: HOME.seq, poem: document.body.dataset.poem, v: document.querySelector('.verse').scrollTop, action: getComputedStyle(document.getElementById('app')).touchAction } })()`)
+      const far = Math.min(200, d0.pt[1] - 20)
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: d0.pt[0], y: d0.pt[1] }] })
+      for (let i = 1; i <= 10; i++) { await sleep(14); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: d0.pt[0], y: d0.pt[1] - far * i / 10 }] }) }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(2600)
+      const d1 = await cdp.eval(`({ y: Math.round(scrollY), v: Math.round(document.querySelector('.verse').scrollTop), at: HOME.at, seq: HOME.seq, poem: document.body.dataset.poem, busy: HOME.busy })`)
+      check(d0.action === 'pan-y' && (d1.y > far / 3 || d1.v - d0.v > far / 3) && d1.at === 'stone' && d1.seq === d0.seq && d1.poem === d0.poem && !d1.busy,
+        `${tag} the working: a finger dragged ${Math.round(far)}px up from a line of the poem moves ${d1.y ? 'the page (' + d1.y + 'px)' : 'the poem within itself (' + (d1.v - d0.v) + 'px; it is longer than its room, and the page is next)'} and the stone takes it for no tap: the same poem, nothing crossed, at rest`, JSON.stringify({ d0, d1 }))
+      await cdp.eval('scrollTo(0, 0)'); await sleep(250)
+      /* and a finger that rests first: the press has begun (the next poem is on its way in) when the drag starts. It is withdrawn, the drag is still
+         the page's, and the date is still this photograph's (26 Nov, "why does the date change as I scroll": the incoming photograph's date was
+         written over it to be measured and never put back) */
+      await open(''); const year0 = await cdp.eval(`document.querySelector('#year a').textContent`), e0 = await cdp.eval(`({ seq: HOME.seq, poem: document.body.dataset.poem, v: document.querySelector('.verse').scrollTop })`)
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: d0.pt[0], y: d0.pt[1] }] }); await sleep(120); const early = await cdp.eval('HOME.at'); await sleep(480); const begun = await cdp.eval('HOME.at')
+      for (let i = 1; i <= 10; i++) { await sleep(14); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: d0.pt[0], y: d0.pt[1] - far * i / 10 }] }) }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(3000)
+      const e1 = await cdp.eval(`({ y: Math.round(scrollY), v: Math.round(document.querySelector('.verse').scrollTop), at: HOME.at, seq: HOME.seq, poem: document.body.dataset.poem, busy: HOME.busy, year: document.querySelector('#year a').textContent, verses: document.querySelectorAll('.verse').length })`)
+      check(early === 'stone' && (e1.y > far / 3 || e1.v - e0.v > far / 3) && e1.at === 'stone' && e1.seq === e0.seq && e1.poem === e0.poem && !e1.busy && e1.year === year0 && e1.verses === 1,
+        `${tag} the working: a finger that rests is not pressing for its first 120ms${begun === 'entering' ? ', then is' : ''}; dragged from there the press is withdrawn, the ${e1.y ? 'page' : 'poem'} moves, the same poem stays and the date still reads ${year0}`, JSON.stringify({ early, begun, e0, e1, year0 }))
+      await cdp.eval('scrollTo(0, 0)'); await sleep(250) } }
+  if (process.env.CARDS !== 'only') for (const vp of VIEWPORTS) { await view(vp); await reduceMotion(false); await workingHold(`${vp.w}x${vp.h}`) }
+
+  if (process.env.CARDS !== 'only' && want('states')) { const sky = (o, cur = {}) => { const j = JSON.parse(FIXTURE); Object.assign(j.current, cur); return JSON.stringify(j) }
     const relWithout = slug => { const R = read('poems/related.js'), at = R.indexOf(`'${slug}':`) >= 0 ? R.indexOf(`'${slug}':`) : R.indexOf(`"${slug}":`), end = R.indexOf('\n', at); return R.slice(0, at) + R.slice(end + 1) }
     const REPEAT = (() => { const D = JSON.parse(JSON.stringify(P42.DAYS0)), real = Object.keys(D).filter(d => /^\d{4}-/.test(d)), n = f => v => real.filter(d => D[d][f] === v).length
       const X = PHOTOS42.find(p => n('photo')(p.src) === 2).src, Y = POEMS42.find(p => n('poem')(p.slug) === 1).slug
@@ -1604,8 +1585,8 @@ try {
       { id: 'frozen', what: 'B3 no sky, on a day the archive already holds (8 Nov after it froze)', pin: PIN, sky: null, iso: '2026-11-08' },
       { id: 'hash', what: 'B3 no sky, on a day the archive does not hold (9 Nov)', pin: N9, sky: null, iso: '2026-11-09' },
       { id: 'unknown', what: 'B4 where he is not known with confidence (place.json says no city)', pin: PIN, sky: FIXTURE, iso: '2026-11-08', over: { '/v2/place.json': JSON.stringify(UNKNOWN) }, place: UNKNOWN },
-      { id: 'gone', what: 'B4 the poems\' years, related.js and flow.js fail to load', pin: PIN, sky: FIXTURE, iso: '2026-11-08', gone: ['/v3/poem-years.json', '/poems/related.js', '/v2/flow.js'] },
-      { id: 'nohere', what: 'B4 here.js itself fails to load', pin: PIN, sky: FIXTURE, iso: '2026-11-08', gone: ['/v3/here.js'], none: true },
+      { id: 'gone', what: 'B4 the poems\' years, related.js and flow.js fail to load', pin: PIN, sky: FIXTURE, iso: '2026-11-08', gone: ['/v4/poem-years.json', '/poems/related.js', '/v2/flow.js'] },
+      { id: 'nohere', what: 'B4 here.js itself fails to load', pin: PIN, sky: FIXTURE, iso: '2026-11-08', gone: ['/v4/here.js'], none: true },
       { id: 'repeat', what: 'B5, B7 a photograph shown three times and a poem twice, the archive reaching back into 2025 (a served days.json)', pin: PIN, sky: FIXTURE, iso: '2026-11-08', days: REPEAT.days, world: REPEAT.key },
       { id: 'norel', what: 'B5 today\'s poem missing from related.js', pin: PIN, sky: FIXTURE, iso: '2026-11-08', rel: true },
       { id: 'london', what: 'B6 a visitor in Europe/London', pin: PIN, sky: FIXTURE, iso: '2026-11-08', tz: 'Europe/London', same: 'first' },
@@ -1628,9 +1609,10 @@ try {
       else bad.push(...P42.differ(said, want).map(b => `${S.id}: ${b}`))
       if (S.same && P42.differ(said, Object.fromEntries(Object.entries(got0[S.same]).map(([k, L]) => [k, L.map(x => x.s)]))).length) bad.push(`${S.id}: the texts differ from New York's: ${P42.differ(said, Object.fromEntries(Object.entries(got0[S.same]).map(([k, L]) => [k, L.map(x => x.s)])))[0]}`)
       const s = await cdp.eval('HOME.state')
-      for (const [k, I] of IDEAS42.entries()) { const at = await cdp.eval(`HOME.tapIdea(${k})`); if (!at || !at.pt) { bad.push(`${S.id} ${I.name}: no place to tap`); continue }
+      for (const [k, I] of IDEAS42.entries()) { if (k) { await key('Escape'); await sleep(350); await cdp.eval('HOME.finishCard()') } // from rest: the card before it closed first
+        const at = await cdp.eval(`HOME.tapIdea(${k})`); if (!at || !at.pt) { bad.push(`${S.id} ${I.name}: no place to tap`); continue }
         await tap(at.pt); const ok = await waitFor(() => cdp.eval(`HOME.open === ${k} && HOME.hereReadyNow`), 'idea', 250, 60).catch(() => null)
-        if (!ok) { bad.push(`${S.id} ${I.name}: did not open`); await key('Escape'); continue } await sleep(350); await cdp.eval('HOME.finishCard(); HOME.cardResnap()')
+        if (!ok) { bad.push(`${S.id} ${I.name}: did not open`); await key('Escape'); continue } await sleep(350); await cdp.eval('HOME.finishCard()')
         const st = await panelNow(); bad.push(...panelWrong(I, st, S.none ? [] : (want[I.name] || []), s.ideas.find(x => x.k === k)).map(b => `${S.id} ${b}`)) // 43 c: these are phones; the card's placement is cardHold's
         if (k === 0 && !S.same) await shot(`state-${S.id}-context.png`)
         await key('Escape') }
@@ -1643,12 +1625,12 @@ try {
     for (const v of [{ id: 'short', w: 375, h: 667, mobile: true }, { id: 'side', w: 844, h: 390, mobile: true }]) { await view(v); await open(''); const s = await cdp.eval('HOME.state'), clash = []
       for (const [k, I] of IDEAS42.entries()) { const at = await cdp.eval(`HOME.tapIdea(${k})`); if (!at || !at.pt) { clash.push(I.name + ': no place to tap'); continue } await tap(at.pt)
         if (!(await waitFor(() => cdp.eval(`HOME.open === ${k} && HOME.hereReadyNow`), 'idea', 250, 60).catch(() => null))) { clash.push(I.name + ': did not open'); continue } await sleep(350)
-        await cdp.eval('HOME.finishCard(); HOME.cardResnap()'); const st = await panelNow(), c = await cdp.eval('HOME.card') // 43 c: on a phone the idea is the card: on screen, its words in whole lines
+        await cdp.eval('HOME.finishCard()'); const st = await panelNow(), c = await cdp.eval('HOME.card') // 43 c: on a phone the idea is the card: on screen, its words in whole lines
         if (!c.open || !c.poly.every(([x, y]) => x >= -1 && y >= -1 && x <= v.w + 1 && y <= v.h + 1)) clash.push(`${I.name}: the card is not wholly on screen`); if (st.cut) clash.push(`${I.name}: a line cut at the edge`); await key('Escape'); await cardSettle(I.name, false).catch(() => null) }
       check(!clash.length, `B9 ${v.w}x${v.h}: every open idea opens as the card, wholly on screen, its words in whole lines`, clash.slice(0, 3).join(', ')) } }
 
   // reduced motion: the poem is there at once, a facet still answers, a crossing is a crossfade where no facet moves
-  if (VIEWPORTS.some(v => v.id === 'desk') && process.env.CARDS !== 'only') { await view(VIEWPORTS.find(v => v.id === 'desk')); await reduceMotion(true); errors.length = 0
+  if (process.env.CARDS !== 'only' && want('states') && (!process.env.ONLY_VP || process.env.ONLY_VP.split(',').includes('desk'))) { await view(ALL_VP[0]); await reduceMotion(true); errors.length = 0
     await open(''); const dk = (await cdp.eval('HOME.doors'))[0].to; await open('?w=' + encodeURIComponent(dk)); await waitFor(() => cdp.eval('HOME.world.arrived'), 'arrival', 200)
     check(await cdp.eval('HOME.lines.every(l => l.shown)'), 'reduced motion: the poem is there at once')
     { const at = await cdp.eval('HOME.tapIdea(0)'); if (at && at.pt) await tap(at.pt); const ok = await waitFor(() => cdp.eval('HOME.open === 0 && HOME.hereReadyNow && +getComputedStyle(document.querySelector("#tools")).opacity > .98'), 'idea', 250, 60).catch(() => null)
@@ -1661,6 +1643,7 @@ try {
 
 { const gone = [...P37.reached].filter(x => !live.has(x)); check(P37.reached.size > 0 && !gone.length, `every poem a segment shows or a facet reaches (${P37.reached.size}) is live`, gone.join(', ')) }
 const w8 = weight ? `; first screen on a phone ${Math.round(weight.rest / 1024)} KB gzipped + the photograph ${Math.round(weight.pic / 1024)} KB` : ''
+if (process.env.PART) console.log('@@SHARD ' + JSON.stringify({ loads, drawn: drawnN, probes, crossings, w8 }))
 for (const [k, o] of Object.entries(READS.worst)) console.log(`     reads, worst ${k}: ${o.p02}:1, ${o.px}px, at ${o.where} "${o.text}"`)
-console.log(failures ? `FAIL the home: ${failures} of ${oks + failures} checks failed` : `PASS the home: ${oks} checks in ${loads} loads at ${VIEWPORTS.map(v => v.w + 'x' + v.h).join(', ')}: every facet yields (${drawnN} drawn), ${doorsN} door facets tapped once and crossed to their pair with nothing of a piece shown, ${crossings} crossings walked frame by frame onto the next masses cut, the line and the chain recounted, the six ideas opened on this world and the years reached${w8} (${Math.round((Date.now() - t0) / 1000)}s)`)
+console.log(failures ? `FAIL the home: ${failures} of ${oks + failures} checks failed` : `PASS the home: ${oks} checks in ${loads} loads at ${VIEWPORTS.map(v => v.w + 'x' + v.h).join(', ')}: every facet yields (${drawnN} drawn), ${probes} worst-case words placed clear, ${crossings} crossings walked frame by frame onto the next masses cut, the line and the chain recounted, the six ideas opened on this world and the years reached${w8} (${Math.round((Date.now() - t0) / 1000)}s)`)
 cleanup(); process.exit(failures ? 1 : 0)

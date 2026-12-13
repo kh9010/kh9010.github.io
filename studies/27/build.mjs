@@ -430,13 +430,13 @@ ${['a', 'b', 'c', 'd'].map(D).join('\n')}
 <a href="/" class="nav-name">kahran</a>
 <a href="/poetry.html">poetry</a>
 <a href="/photography.html">photography</a>
+<a href="/poem-films.html">films</a>
 <a href="/projects.html">projects</a>
 <a href="/lately/">lately</a>
 <a href="/working-with-me.html">work with me</a>
 <a href="/speaking.html">speaking</a>
 <a href="/archive.html">archive</a>
 <a href="/about.html" class="active" aria-current="page">about</a>
-<a href="/v1/">v1</a>
 </nav>
 <script type="application/json" id="units">${JSON.stringify(pageData).replace(/</g, '\\u003c')}</script>
 <script src="kin.js"></script>

@@ -379,7 +379,7 @@ check('study 10: Keeping track is a mechanism page like /context/: same meta set
 
 check('study 11: the home with the eight-word nav, in about.html\'s order, and the photograph still never re-crops', () => {
   const nav = h => [...(/<nav[^>]*class="rail-nav"[\s\S]*?<\/nav>|<nav>[\s\S]*?<\/nav>/.exec(h) || [''])[0].matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(m => m[1] + ' ' + m[2]).filter(x => !/nav-name|v1\//.test(x) && !x.endsWith(' kahran'))
-  const want = nav(read(path.join(ROOT, 'about.html'))).filter(x => !x.startsWith('/v1/')), got = nav(read(S('11/index.html')))
+  const want = nav(read(path.join(ROOT, 'about.html'))).filter(x => !x.startsWith('/v1/') && !x.startsWith('/poem-films.html')), got = nav(read(S('11/index.html'))) // films joined the site's nav on 24 Nov; the study is of the eight it was drawn with
   assert.deepEqual(got, want, 'the study nav is about.html\'s nav')
   assert.equal(got.length, 8)
   const r = spawnSync(process.execPath, ['tools/test_photo_stays.mjs'], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, PAGE: '/studies/11/' } })
@@ -620,7 +620,7 @@ checkNow("about.html is 27 a as a site page: every fact of 27's word for word in
   const h = readFileSync(path.join(ROOT, "about.html"), "utf8"), study = readFileSync(path.join(ROOT, "studies", "27", "index.html"), "utf8");
   const r = spawnSync(process.execPath, [path.join(ROOT, "studies", "27", "build.mjs"), "--about", "--check"], { encoding: "utf8" });
   if (r.status !== 0) throw new Error((r.stdout + r.stderr).trim() + " (run node studies/27/build.mjs --about)");
-  const meta = [["title", /<title>About — Kahran Singh<\/title>/], ["description", /<meta name="description" content="[^"]{40,}">/], ["canonical", /<link rel="canonical" href="https:\/\/kahransingh\.com\/about\.html">/], ["og:title", /<meta property="og:title" content="About — Kahran Singh">/], ["og:description", /<meta property="og:description" content="[^"]{40,}">/], ["og:type", /<meta property="og:type" content="website">/], ["og:url", /<meta property="og:url" content="https:\/\/kahransingh\.com\/about\.html">/], ["og:image", /<meta property="og:image" content="https:\/\/kahransingh\.com\/[^"]+">/], ["twitter:card", /<meta name="twitter:card" content="summary_large_image">/], ["twitter:title", /<meta name="twitter:title" content="[^"]+">/], ["twitter:description", /<meta name="twitter:description" content="[^"]{40,}">/], ["twitter:image", /<meta name="twitter:image" content="https:\/\/kahransingh\.com\/[^"]+">/], ["site stylesheet", /href="\/style\.css"/], ["version a, set without JS", /<html lang="en" data-v="a">/], ["nav with about current", /<a href="\/about\.html" class="active" aria-current="page">about<\/a>/], ["nav name to the current home", /<a href="\/" class="nav-name">kahran<\/a>/], ["v1 in the nav", /<a href="\/v1\/">v1<\/a>/], ["mobile header", /<a href="\/" class="mobile-header">kahran<\/a>/]];
+  const meta = [["title", /<title>About — Kahran Singh<\/title>/], ["description", /<meta name="description" content="[^"]{40,}">/], ["canonical", /<link rel="canonical" href="https:\/\/kahransingh\.com\/about\.html">/], ["og:title", /<meta property="og:title" content="About — Kahran Singh">/], ["og:description", /<meta property="og:description" content="[^"]{40,}">/], ["og:type", /<meta property="og:type" content="website">/], ["og:url", /<meta property="og:url" content="https:\/\/kahransingh\.com\/about\.html">/], ["og:image", /<meta property="og:image" content="https:\/\/kahransingh\.com\/[^"]+">/], ["twitter:card", /<meta name="twitter:card" content="summary_large_image">/], ["twitter:title", /<meta name="twitter:title" content="[^"]+">/], ["twitter:description", /<meta name="twitter:description" content="[^"]{40,}">/], ["twitter:image", /<meta name="twitter:image" content="https:\/\/kahransingh\.com\/[^"]+">/], ["site stylesheet", /href="\/style\.css"/], ["version a, set without JS", /<html lang="en" data-v="a">/], ["nav with about current", /<a href="\/about\.html" class="active" aria-current="page">about<\/a>/], ["nav name to the current home", /<a href="\/" class="nav-name">kahran<\/a>/], ["no way to an earlier version (23 Nov: the main sections are reached without going back through one)", /^(?![\s\S]*<a href="\/v[123]\/)/], ["mobile header", /<a href="\/" class="mobile-header">kahran<\/a>/]];
   for (const [label, re] of meta) if (!re.test(h)) throw new Error(`about.html lacks ${label}`);
   if (/<meta name="robots"/.test(h)) throw new Error("about.html carries a robots meta; the live About is indexable");
   for (const k of ["og:image", "twitter:image"]) { const u = new RegExp(`(?:property|name)="${k}" content="https://kahransingh\\.com(/[^"]+)"`).exec(h)[1]; if (!existsSync(path.join(ROOT, u))) throw new Error(`about.html ${k} ${u} is not on disk`); }
@@ -683,21 +683,21 @@ checkNow("about.html is 27 a as a site page: every fact of 27's word for word in
     if (!existsSync(p)) throw new Error(`about.html: ${u} does not resolve`); links++;
   }
   for (const m of h.matchAll(/"h":"(\/[^"#?]*)/g)) { let p = path.join(ROOT, m[1]); if (m[1].endsWith("/")) p = path.join(p, "index.html"); if (!existsSync(p)) throw new Error(`about.html: a fact opens ${m[1]}, not on disk`); links++; }
-  const YEARS = /const YEARS = '([^']+)'/.exec(readFileSync(path.join(ROOT, "v3", "stone.js"), "utf8"))?.[1];
+  const YEARS = /const YEARS = '([^']+)'/.exec(readFileSync(path.join(ROOT, "v4", "stone.js"), "utf8"))?.[1];
   if (YEARS !== "/about.html") throw new Error(`the stone's year facet opens ${YEARS}, not /about.html`);
   return `${meta.length} page rules, ${L.facts.length} facts word for word in ${Y.rows.length} years, ${poems.length - nU} poems in their evidenced years (at most ${perRow[0][1]} in a row, in ${perRow[0][0]}) and ${nU} as one undated line, version a whole but for the flow link and the ideas count (${NUM[listed]} of ${NUM[nIdeas]}), ${L.facts.length - missing.length} readable without JS, ${links} internal links on disk, a rebuild is a no-op, the stone's YEARS is /about.html`;
 });
 
 /* Studies 14 on are canvas/script pieces (the stone, the crossing): a dial is
    read by CSS (its fallback must equal defaults.json) or by script (the key
-   quoted in one of the study's own .html/.js/.css files). Every dial is read
+   quoted in one of the study's own .html/.js files). Every dial is read
    somewhere; the study loads tune.js. 06–13 keep the CSS-only rule above. */
 function scriptDials(n) {
   const dir = path.join(ROOT, "studies", n);
   const f = path.join(dir, "defaults.json");
   if (!existsSync(f)) throw new Error(`study ${n} has no defaults.json`);
   const d = JSON.parse(readFileSync(f, "utf8"));
-  const src = readdirSync(dir).filter((x) => /\.(html|js|mjs|css)$/.test(x) && x !== "check.mjs" && x !== "tune.js")
+  const src = readdirSync(dir).filter((x) => /\.(html|js|mjs)$/.test(x) && x !== "check.mjs" && x !== "tune.js")
     .map((x) => readFileSync(path.join(dir, x), "utf8")).join("\n");
   const css = new Map([...src.matchAll(/var\(--([a-z0-9-]+),\s*([^)]+)\)/g)].map((m) => [m[1], m[2].trim()]));
   for (const [k, v] of Object.entries(d)) {
@@ -824,16 +824,21 @@ checkNow("every page carries the Analytics tag, and track.js still finds what it
   has("v2/home.js", "'idea-detail ", "the panel .idea-detail");
   has("v2/index.html", 'id="doing-tools"', "the flow view's line #doing-tools");
   has("v2/index.html", 'class="doing-item" data-line=', "the Right now notes .doing-item[data-line]");
-  has("v3/stone.js", "new CustomEvent('home:track'", "the stone's home:track events");
+  has("v4/stone.js", "new CustomEvent('home:track'", "the stone's home:track events");
+  has("v4/work.js", "new CustomEvent('home:track'", "the working's home:track event");
+  has("v3/stone.js", "new CustomEvent('home:track'", "the earlier stone's home:track events (/v3/)");
   has("v2/about.html", 'id="word-pile"', "the quote pile #word-pile");
   has("v1/about.html", 'id="word-pile"', "the quote pile #word-pile");
   has("poems/related.js", "'stanza explore-slide'", "the related poems .explore-slide");
   has("photography.html", 'id="lightbox"', "the lightbox #lightbox");
   has("photography.html", 'id="lightbox-img"', "the lightbox picture #lightbox-img");
   has("photography.html", "lightbox.classList.add('active')", "the lightbox's open state .active");
-  for (const f of ["index.html", "v2/index.html", "about.html", "v2/about.html", "v1/about.html", "photography.html"]) has(f, '<script src="/track.js"></script>', "<script src=\"/track.js\">");
+  for (const f of ["index.html", "v3/index.html", "v2/index.html", "about.html", "v2/about.html", "v1/about.html", "photography.html"]) has(f, '<script src="/track.js"></script>', "<script src=\"/track.js\">");
   has("poems/related.js", "s.src = '/track.js'", "the line that loads /track.js on every poem");
-  return `${tagged} pages tagged, ${exempt} exempt (study drafts, redirects, the weekly record copy); track.js loaded on the home (the stone and /v2/), the three Abouts, the photography page and every poem`;
+  return `${tagged} pages tagged, ${exempt} exempt (study drafts, redirects, the weekly record copy); track.js loaded on the home (the stone, /v3/ and /v2/), the three Abouts, the photography page and every poem`;
 });
+
+// The New Year's Eve invitations (/nye/, built by tools/nye/build.mjs): noindex, no guest list in the repo, a preview per invite.
+{ const { checks } = await import("./tools/nye/checks.mjs"); for (const [name, fn] of Object.entries(checks)) checkNow(name, fn); }
 
 process.exit(0)

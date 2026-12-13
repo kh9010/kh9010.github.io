@@ -7,23 +7,22 @@
   ],
   "parts": {
     "Raw store": ["raw-*", "com.kahran.raw-store"],
-    "The WhatsApp assistant": ["ai.hermes.gateway", "hermes-fold", "hermes-drop-fold", "hermes-task", "com.kahran.voice-watch", "voice-digest", "voice-relay", "view-calendar-days", "view-people-meetings", "view-status-today"],
+    "The WhatsApp assistant": ["ai.hermes.gateway", "hermes-fold", "hermes-drop-fold", "hermes-task", "com.kahran.voice-watch", "voice-digest", "voice-relay", "view-calendar-days", "view-people-meetings", "view-status-today", "hermes-usage"],
     "Where I am": ["presence", "trip-legs"],
     "Right now": ["context-open"],
 
-    "The miners": ["conversation-miner", "voice-note-miner", "granola-mine", "hint-mining", "morning-extras", "coach-call-miner"],
+    "The miners": ["conversation-miner", "voice-note-miner", "granola-mine", "hint-mining", "morning-extras", "coach-call-miner", "wa-texts-digest"],
     "The judge": ["judge-proposals"],
     "The Curator": ["curator", "backlog-pull"],
     "Meeting follow-ups": ["com.kahran.granola-followup"],
     "The sparks garden": ["com.kahran.sparks-watch", "sparks-fold", "com.kahran.sparks-canvas"],
 
-    "Mail triage": ["mail-triage-refresh", "mail-triage", "mail-bridge", "com.kahran.mail-triage-watcher", "view-mail-recent", "view-mail-pending", "meeting-reconcile", "hermes:mail-sweep"],
+    "Mail triage": ["mail-triage-refresh", "mail-triage", "mail-bridge", "com.kahran.mail-triage-watcher", "view-mail-recent", "view-mail-pending", "meeting-reconcile", "mail-pass-morning", "mail-receipt", "mail-attention-bodies"],
     "The newsletter reader": ["com.kahran.feed-reader"],
     "Lost touch": ["view-dormant-ties", "city-proposals"],
     "The weekly record": ["com.kahran.weekly-record-publish", "record-build"],
 
     "The day planner": ["day-planner", "planner-daily", "recovery", "oura", "adherence", "hermes:morning-brief"],
-    "The midday door": ["midday-door"],
     "The workout planner": ["planner-daily", "log-workout-live"],
     "The meal plan": ["hermes:daily-meal-plan"],
     "Noticings": ["noticings-grower"],
@@ -31,18 +30,18 @@
 
     "Samwise": ["com.kahran.samwise", "samwise-fresh"],
     "The repairer": ["samwise-fix", "samwise-repair"],
-    "The health page": ["com.kahran.now-web"],
+    "The health page": ["com.kahran.sparks-canvas"],
 
     "The lights": ["com.kahran.home-net", "com.kahran.home-net-homekit", "com.kahran.home-net-ui", "com.kahran.home-net-usage"],
     "The bedroom frame": ["com.kahran.frame-us"],
-    "The family archive": ["com.kahran.immich-family", "com.kahran.immich-family-outcomes", "com.kahran.immich-family-gepa", "immich-family-*"],
+    "The family archive": ["com.kahran.immich-family", "com.kahran.immich-family-outcomes", "immich-family-*"],
     "This page": ["com.kahran.daily-pick-publish", "com.kahran.place-feed-publish", "site-daily-pick", "site-place-feed"]
   },
   "plumbing": [
     "oura-pull", "oura-pull-pm", "fts-index", "granola-rollup", "granola", "granola-plugin", "mining-health",
     "feedback", "feedback-pipe", "now-chat", "now-chat-door", "notify-door", "scheduler", "place-affinity",
     "claude-sessions-digest", "classify-owners", "repo-hygiene", "skills-roster", "activity-log-freshness",
-    "activity-records", "sync-conflict-janitor", "wa-sweep", "wall-drift",
+    "activity-records", "sync-conflict-janitor", "wa-sweep", "wall-drift", "open-prs",
     "armoire-weekly", "armoire-notebook", "hermes:fare-watch-home-jan2027",
     "com.kahran.scheduler", "com.kahran.whatsapp-keepalive", "com.kahran.obsidian-keepalive",
     "com.kahran.granola-watch", "com.kahran.system-inbox-lane", "com.kahran.capture-health",

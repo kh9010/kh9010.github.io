@@ -1,22 +1,29 @@
-/* studies/44/stone.js, Study 44: the card says there is more. The live home (v3/stone.js as on main at d25ea66, 12 Nov, copied whole, with
-   43 c's card, the whole-line snap and the two fixes made carrying it) with one change, on a phone only, inside the card: when the card holds
-   more than fits, the card shows it, driven by the real scroll state, shown only while there is more and gone at the end. Nothing moves at
-   rest; the card's place, size, cut, close mark, type and whole-line foot are the live home's. Kahran, 12 Nov: "you also need to add a scroll
-   or something so it's clear you can scroll down."
-   The answers, on ?v= (default in defaults.json 'cue-way'):
-     a  the point is a facet: the pointed foot carries a small facet of its own, cut off by a seam, lit in the facet's hue; a touch on it (or
-        Enter, or Page Down in the card) turns one whole-line screenful
-     b  the rim holds what is below: the rim along the lower edges and up both sides is lit in the facet's hue, as far as the fraction of the
-        words still below; it shortens as you read and is gone at the end
-     c  a seam, the next line beneath it: a seam crosses the card where its room ends, and the next line shows beneath it, dimmed, as through
-        a lower facet; at the end the seam is gone
-     d  the words lift once: as the card opens the words rise by the height of the hidden next line and settle back, once; then nothing moves
-   Reduced motion: no motion in any of them (d is then the live card). Every number is a dial in ./defaults.json (tune.js; ?tune on localhost).
-   HOME (at the end) is what check.mjs reads; HOME.card.cue is this study's. */
+/* v4/stone.js, the home since 23 Nov 2026: the stone first, the working beneath (Study 47; Kahran picked 46 b, then said to take it live).
+   It is v3's stone.js whole, with the four changes 47 made, each marked "47:" where it is made:
+     it is as tall as the window less the strip at its foot ('foot-px'), so the page beneath it can begin there
+     Enter and Space press into the stone only while the page is at its top (lower down, Space moves the page, as it should)
+     HOME.ctx hands the day's own data to /v4/work.js, so the working beneath is worked from the very pick the stone shows
+   and three more made on the way live, each marked "v4:": its width is the window's less any scrollbar (the page scrolls now); the basis
+   line that names the tab says four versions; HOME.tapPoint keeps clear of every door line's row at home too
+     (47's fourth, reading its numbers through the study's dial panel, is undone here: the live page reads /v4/defaults.json itself)
+   and its files are /v4/'s own. Everything else, every facet, door, idea, crossing, the chain and the year, is as v3 had it.
+   What follows is v3's account of itself, still true of this file.
+   v3/stone.js, the home (live since Kahran's call of 8 Nov: "lets plan on 2"). Assembled from the studies he picked, their code carried over:
+     the stone over the day's photograph, cut by its masses (33; cut.js) · the poem broken across it, door lines arriving in line order (28)
+     the walk between worlds through door lines and facet doors (24, 28) · the grow crossing, re-cut to the next photograph's masses (39; cross.js),
+     a crossfade under reduced motion · every facet gives a piece of his work by its shape (37 ?y=shape; segs.js, segments.json)
+     the six ideas each behind the facet its meaning puts it on, nothing named at rest, only a breath of its hue (41 b); a tap opens the idea
+       at work on this world first (here.js, every fact live), then the general from IDEAS (read live from /v2/home.js), then why that facet;
+       a further tap on the facet opens its next tool (42 a). Six hidden buttons, one per idea, are the way in without a pointer
+     the where line arriving as 35 ?a=line, and opening 34 b's chain, joined as 36 c (moment.js, why.js, body.js, ways.js)
+     the photograph's own facet holding its EXIF month and year, the way into the About's years (38 ?d=c; 27 a)
+     on a phone (upright or on its side), whatever a tap opens is one card cut like a facet of the stone, turning over out of the facet that
+       gave it, and closing four ways (43 c; a crossfade under reduced motion)
+   Every number is a dial in /v4/defaults.json. HOME (at the end) is what tools/test_home.mjs reads. */
 addEventListener('unhandledrejection', e => console.error('unhandled: ' + (e.reason && e.reason.stack || e.reason)))
 if (location.hash === '#flow') location.replace('/v2/#flow') // the wall's flow view lives on at /v2/; old links to it still land
 const Q = new URLSearchParams(location.search)
-const T = await window.S37T // ./defaults.json, through tune.js
+const T = await fetch('/v4/defaults.json').then(r => r.json()).catch(() => ({}))
 for (const [k, v] of Object.entries(T)) document.documentElement.style.setProperty('--' + k, String(v)) // the dials CSS reads
 const num = (k, f) => { const x = parseFloat(T[k]); return Number.isFinite(x) ? x : f }
 // his picks, held: 24's vocabulary and naming, 37's shape, 39's grow, 36's return
@@ -24,9 +31,8 @@ const VOCAB = 'his', NAME = 'crossing', Y = 'shape', X = 'grow', JW = 'c'
 /* the way into the About's years, ONE seam: where it lives, and the flight into it (yearsOut below). 27 a became about.html on 9 Nov
    (built by studies/27/build.mjs --about). A page here without 27 a's year rows is opened plainly. */
 const YEARS = '/about.html'
-const CUES = ['a', 'b', 'c', 'd'], WAY = CUES.includes(Q.get('v')) ? Q.get('v') : CUES.includes(T['cue-way']) ? T['cue-way'] : 'a'
-const qs = (o = {}) => '?' + new URLSearchParams({ v: WAY, ...o }).toString()
-document.body.dataset.a = 'line'; document.body.dataset.v = WAY
+const qs = (o = {}) => '?' + new URLSearchParams(o).toString()
+document.body.dataset.a = 'line'
 const track = (name, params = {}) => document.dispatchEvent(new CustomEvent('home:track', { detail: { name, params } })) // track.js counts it
 
 const $ = s => document.querySelector(s)
@@ -36,17 +42,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 let W = 0, H = 0, DPR = 1
 const phone = () => W < 640 && H > W * .9 // a phone held upright; a phone on its side is short, see low() (carried from 24, 7 Nov)
 const low = () => H < 560 && W > H
-function size() { W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR) }
+function size() { W = document.documentElement.clientWidth /* v4: the page scrolls now, so where a scrollbar takes room the stone is the width that is left */; H = innerHeight - num('foot-px', 0) /* 47: the strip's room */; DPR = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR) }
 size()
 await Promise.race([Promise.all(['300 18px Fraunces', 'italic 400 18px Fraunces', 'italic 300 30px Fraunces', '400 12px "Space Grotesk"'].map(f => document.fonts.load(f))), sleep(3000)]) // the poem is measured and drawn in its own face
 /* what the first screen needs, and nothing more: today's pick (the home's own parts), the doors, each photograph's date; the photograph's
    regions one file per photograph; what the facets deal from (segments, kin) once the stone is up */
 const stem = src => src.split('/').pop().replace(/\.[a-z]+$/i, '')
 const REG = {}, regAsk = {}
-const regOf = src => regAsk[src] ||= fetch('/v3/regions/' + stem(src) + '.json').then(r => r.ok ? r.json() : null).then(j => (REG[src] = j ? j.photo : null)).catch(() => (REG[src] = null))
-const [ctx, DJ, XJ] = await Promise.all([S14.load($('#where')), fetch('/v3/doors.json').then(r => r.json()), fetch('/v3/crossings.json').then(r => r.json())])
+const regOf = src => regAsk[src] ||= fetch('/v4/regions/' + stem(src) + '.json').then(r => r.ok ? r.json() : null).then(j => (REG[src] = j ? j.photo : null)).catch(() => (REG[src] = null))
+const [ctx, DJ, XJ] = await Promise.all([S14.load($('#where')), fetch('/v4/doors.json').then(r => r.json()), fetch('/v4/crossings.json').then(r => r.json())])
 let KIN = {}, SEG = null, segGo = null
-const segReady = () => segGo ||= Promise.all([fetch('/v3/segments.json').then(r => r.json()), fetch('/v3/kin.json').then(r => r.json())])
+const segReady = () => segGo ||= Promise.all([fetch('/v4/segments.json').then(r => r.json()), fetch('/v4/kin.json').then(r => r.json())])
   .then(([S, K]) => { KIN = K.photos; SEG = S; D37.SEG = { ...SEG, segs: SEG.segs.filter(s => s.kind !== 'idea') }; D37.KIN = KIN; segById = new Map(SEG.segs.map(s => [s.id, s])) })
 /* the six ideas, read where they live: IDEAS in /v2/home.js (the literal itself, nothing copied), and each one's hue from /v2/home.css */
 function literal(src, name) { const at = src.indexOf('var ' + name + ' = '); if (at < 0) throw new Error(name + ' moved'); const s0 = at + name.length + 7
@@ -63,7 +69,7 @@ const whereEl = $('#where'), whyEl = $('#why'), whyBody = whyEl.querySelector('.
 if (!whereEl.textContent.trim()) whereEl.textContent = 'We can’t see the sky right now.' // no reading: the line still opens the honest answer
 let whyOpen = false, whyModel = null, whyDrawn = false, whyGo = null
 const script = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = rej; document.head.append(el) })
-const whyReady = () => whyGo ||= script('/v3/why.js').then(() => script('/v3/body.js')).then(() => script('/v3/ways.js'))
+const whyReady = () => whyGo ||= script('/v4/why.js').then(() => script('/v4/body.js')).then(() => script('/v4/ways.js'))
   .then(() => S34.explain({ ...ctx, how: ctx.how, doors: DJ })).then(m => (whyModel = m)).catch(e => { console.error('why: ' + (e && e.stack || e)); return null })
 const matH = () => document.documentElement.style.setProperty('--mat-h', mat.offsetHeight + 'px')
 async function openWhy() { if (whyOpen) return true; if (cardMode()) cardRoom(); whyOpen = true; matH(); closeTools()
@@ -556,7 +562,7 @@ const MEANING = [
   ['Topically suggesting', w => ({ r: rectOf(w.v.querySelector('h2')), said: d => `nearest the title, ‘${w.poem.title}’ · today’s poem is the suggestion this moment made` })],
   ['Home', w => ({ r: rectOf('#mat h1'), said: d => `nearest his name · this page is one of the things the home runs` })],
   ['Keeping track', w => ({ year: true, said: (d, nb, lab, none) => none ? `nearest the caption, the photograph’s place · the record is kept by where and when` : nb ? `beside the date, ${lab} · a seam shared with it · the record is kept by when` : `nearest the date, ${lab} · the record is kept by when` })],
-  ['Staying up to date', w => ({ r: rectOf('.vs'), said: d => `nearest v3 · v2 · v1 · the site kept current, its earlier versions still open` })],
+  ['Staying up to date', w => ({ r: rectOf('.vs'), said: d => `nearest v4 · v3 · v2 · v1 · the site kept current, its earlier versions still open` })], // v4: the tab has four
   ['Self-healing', w => ({ watch: true, said: (n, d) => n ? `sharing a seam with ${n} of the five it watches · they are kept running from here` : `nearest the middle of the five it watches · they are kept running from here` })]]
 function assign(w, legal, yearI) { // the six ideas, each { k, i, d, basis }, in IDEAS' order (41 b, by meaning); null if this cut cannot seat them all
   if (legal.length < IDEAS.length) return null
@@ -585,11 +591,11 @@ function toolsBand(w) { // the clear band for an idea: away from the poem and th
   else { const left = Math.max(16, Math.min(56, W * .034)), top = low() ? 12 : Math.max(48, H * .07)
     cands.push([left, top, Math.min(low() ? 9999 : num('tools-band-px', 440), R[0] - 24 - left), m[1] - 14 - top]) }
   const b = cands[0]; return [b[0], b[1], Math.max(0, b[2]), Math.max(0, b[3])] }
-/* ---------- what opens (42 a). First and largest, the idea at work on this world (/v3/here.js, every fact live); beneath, smaller, how it
+/* ---------- what opens (42 a). First and largest, the idea at work on this world (/v4/here.js, every fact live); beneath, smaller, how it
    works generally (IDEAS' intro, tools and boundary, read from /v2/home.js); the one quiet line that says why this facet. here.js and what it
    reads are fetched once the stone is up, never for the first screen; if any of it fails, the panel opens with the general alone ---------- */
 let hereGo = null, openedAt = 0
-const hereReady = () => hereGo ||= Promise.all([script('/v3/here.js').then(() => S42.load()), whyReady()]).catch(e => { console.error('here: ' + (e && e.stack || e)); return null })
+const hereReady = () => hereGo ||= Promise.all([script('/v4/here.js').then(() => S42.load()), whyReady()]).catch(e => { console.error('here: ' + (e && e.stack || e)); return null })
 const readAt = () => { try { const c = JSON.parse(sessionStorage.getItem('kahranWeatherCache')); return c && typeof c.at === 'number' ? c.at : null } catch { return null } } // weather.js's own note of when it read the sky
 async function hereFor(photo, poem, mode) { const ok = await hereReady(); if (!ok || !window.S42) return {} // nothing of this world to say: the general alone
   try { return S42.say(S42.facts({ photo, poem, mode, ctx, model: whyModel, stepOf: window.S34 ? S34.stepOf : null, where: whereWords(), readAt: readAt(), XJ, IDEAS, src: await S42.load() })) }
@@ -687,8 +693,9 @@ function lumOf(img) { // the photograph as it lies on the screen, the shade unde
 function yearFacet(w, fs, tools) {
   const toolsI = tools ? tools.i : -1
   const rec = recOf(w.photo.src); if (!rec) return null
-  yearA.textContent = dateLabel(rec); const was = yearEl.style.cssText; yearEl.style.cssText = 'opacity:0;left:0;top:0'
+  const said = yearA.textContent; yearA.textContent = dateLabel(rec); const was = yearEl.style.cssText; yearEl.style.cssText = 'opacity:0;left:0;top:0'
   const lw = yearA.offsetWidth, lh = yearA.offsetHeight; yearEl.style.cssText = was
+  yearA.textContent = said // v4: measured, and the date on screen put back. It was left as the incoming photograph's, so a press begun and withdrawn (every drag, once the page scrolled) left this photograph under another's date
   const hit = num('hit-px', 44), bw = Math.max(lw + 12, hit), bh = Math.max(lh, hit), m = 10, lum = lumOf(w.img)
   const keep = [w.R, rectOf('#mat'), capFor(w), rectOf('.vs'), ...(tools ? [tools.box.slice(0, 4)] : [])].filter(b => b[2] > 0 && b[3] > 0)
   // where in a facet the date can sit: at its centre with a finger's reach inside the cut (38's), else anywhere in it with that reach, else anywhere its words fit
@@ -839,9 +846,9 @@ function winFrame(now) { const v = FX.win; if (!v) return
    of this stone, turning over out of the facet that gave it, and close four ways: its close mark, a tap on the stone outside it, Escape, the
    same facet (or line) again. Under reduced motion it crossfades. One change from 43 c: where it scrolls, its words end on a whole line ---------- */
 const cardMode = () => phone() || low()
-document.querySelector('#tools').after(Object.assign(document.createElement('div'), { id: 'piece' }), Object.assign(document.createElement('div'), { id: 'card', innerHTML: '<canvas class="face" aria-hidden="true"></canvas><button class="card-more" type="button" aria-label="next lines" hidden></button><div class="card-slot"></div><svg class="cut" aria-hidden="true"></svg><button class="card-x" type="button" aria-label="close">×</button>' }))
+document.querySelector('#tools').after(Object.assign(document.createElement('div'), { id: 'piece' }), Object.assign(document.createElement('div'), { id: 'card', innerHTML: '<canvas class="face" aria-hidden="true"></canvas><div class="card-slot"></div><svg class="cut" aria-hidden="true"></svg><button class="card-x" type="button" aria-label="close">×</button>' }))
 $('#piece').setAttribute('aria-live', 'polite'); $('#card').setAttribute('aria-hidden', 'true') // made here, not in the page: only a phone ever opens one
-const cardEl = $('#card'), cardSvg = cardEl.querySelector('svg.cut'), cardFace = cardEl.querySelector('canvas.face'), cardSlot = cardEl.querySelector('.card-slot'), cardX = cardEl.querySelector('.card-x'), cardMoreBtn = cardEl.querySelector('.card-more'), pieceEl = $('#piece')
+const cardEl = $('#card'), cardSvg = cardEl.querySelector('svg.cut'), cardFace = cardEl.querySelector('canvas.face'), cardSlot = cardEl.querySelector('.card-slot'), cardX = cardEl.querySelector('.card-x'), pieceEl = $('#piece')
 const SVGNS = 'http://www.w3.org/2000/svg'
 const shifted = () => [cv, readEl, mat, cap] // what steps aside with the stone: #app itself stays put, so a touch anywhere still lands in it
 const CARD = { open: false, kind: null, i: -1, el: null, ph: null, back: null, geo: null, anim: null, phase: null, openedAt: 0, opens: 0, closes: [], t: 0 }
@@ -937,12 +944,11 @@ function setInsets(cw, ch, shape, kind) { const pad = num('card-pad-px', 18), s 
   s.setProperty('--cx-w', Math.max(0, xw - right + 4) + 'px'); s.setProperty('--cx-h', Math.max(0, xh - top + 4) + 'px') }
 function cardSnap() { // the one change from 43 c: where the words scroll, the card's room ends on a line's foot, so no line is sliced at the foot (snap()'s rule)
   const el = CARD.el, G = CARD.geo; if (!el || !G || G.bottom == null) return; if (CARD.anim && CARD.anim.dir > 0) { G.snapDue = true; return } // measured once it has settled, never mid-turn
-  G.snapDue = false; cardEl.style.setProperty('--ci-b', G.bottom + 'px'); el.style.removeProperty('padding-bottom'); G.seam = null
+  G.snapDue = false; cardEl.style.setProperty('--ci-b', G.bottom + 'px')
   if (el.scrollHeight <= el.clientHeight + 1) return
   const top = el.getBoundingClientRect().top, room = el.clientHeight, feet = []
   const walk = n => { if (n.nodeType === 3 && n.textContent.trim()) { const r = document.createRange(); r.selectNodeContents(n); for (const q of r.getClientRects()) if (q.height) feet.push([q.top - top + el.scrollTop, q.bottom - top + el.scrollTop]) } else n.childNodes.forEach(walk) }
   walk(el); const fit = feet.filter(([, b]) => b <= room).map(([, b]) => b).sort((a, b) => b - a)[0]
-  if (WAY === 'c' && fit) return cueSeam(G, el, feet, room) // 44 c: the room ends on the same whole line, but as a seam; the next line shows beneath it
   if (fit) cardEl.style.setProperty('--ci-b', G.bottom + (room - Math.ceil(fit)) + 'px') } // the scroller's own edge on that foot: the next line starts below it
 function drawCut(shape, cw, ch) { // the rim (the title's piece's line), the hue's thread inside it, and the close mark's facet with its seam
   cardSvg.setAttribute('viewBox', `0 0 ${cw} ${ch}`); cardSvg.textContent = ''
@@ -957,86 +963,9 @@ function drawCut(shape, cw, ch) { // the rim (the title's piece's line), the hue
   const c = [(la * p[0] + lb * q[0] + lc * r[0]) / sum, (la * p[1] + lb * q[1] + lc * r[1]) / sum]; Object.assign(cardX.style, { left: c[0] - 22 + 'px', top: c[1] - 22 + 'px' }) }
 function cardMore() { // the cut itself says there is more: while words lie below the card's foot, the foot comes to a point
   if (!CARD.open || !CARD.geo) return; const el = CARD.el, G = CARD.geo, more = el.scrollHeight - el.clientHeight - el.scrollTop > 2
-  if (G.more !== more || !G.drawn) { G.more = more; G.drawn = true
-    const shape = cardShape(G.w, G.h, G.P, more); G.shape = shape; drawCut(shape, G.w, G.h)
-    if (CARD.phase === 'open') cardEl.style.clipPath = polyCss(shape.poly) }
-  cardCue() }
-/* ---------- 44: the card says there is more. Every answer reads the real scroll state (how much lies below, where you are), shows only while
-   there is more, and is gone at the end; once the card has settled nothing of it moves. Its ink is the facet's hue, lifted toward the light
-   only as far as it must to stand at cue-contrast against the card's own ground ---------- */
-const LIGHT = [255, 246, 228]
-function cueInk(k0) { const h = toRgb(CARD.hue || 'rgb(201,195,182)'), gr = CARD.groundRgb || GROUND, min = num('cue-contrast', 3.6); let k = k0, c = blend(LIGHT, k, h)
-  while (ratio(c, gr) < min && k < 1) { k = Math.min(1, k + .02); c = blend(LIGHT, k, h) } return c.map(v => Math.round(v)) }
-function cueLines(el) { // every line of words in the scroller, [top, bottom] in its own scrolled coordinates
-  const top = el.getBoundingClientRect().top, out = []
-  const walk = n => { if (n.nodeType === 3 && n.textContent.trim()) { const r = document.createRange(); r.selectNodeContents(n); for (const q of r.getClientRects()) if (q.height) out.push([q.top - top + el.scrollTop, q.bottom - top + el.scrollTop]) } else n.childNodes.forEach(walk) }
-  walk(el); return out.sort((a, b) => a[0] - b[0]) }
-function cueSeam(G, el, feet, room) { // c: where the room's last whole line ends, a seam; beneath it the next line, through a lower facet, dimmed
-  const min = num('cue-c-min-px', 14), fits = [...new Set(feet.map(([, b]) => b).filter(b => b <= room))].sort((a, b) => b - a)
-  const whole = b => { const nx = feet.filter(([t]) => t >= b - .5).sort((p, q) => p[0] - q[0])[0]; return nx && feet.filter(([t]) => Math.abs(t - nx[0]) < 2).every(([, bb]) => bb <= room) } // the next line wholly beneath the seam
-  const seam = fits.find(b => room - b >= min && whole(b)) ?? fits.find(b => room - b >= min) ?? fits[0]
-  const strip = room - Math.ceil(seam); G.seam = { y: num('card-pad-px', 18) * .8 + Math.ceil(seam), strip }
-  el.style.setProperty('padding-bottom', 6 + strip + 'px', 'important') } // the last line can still rise above the seam
-function cardCue() {
-  let gq = cardSvg.querySelector('g.cue'); if (!gq) { gq = document.createElementNS(SVGNS, 'g'); gq.setAttribute('class', 'cue'); cardSvg.append(gq) } gq.textContent = ''
-  const G = CARD.geo, el = CARD.el, hideBtn = () => { if (document.activeElement === cardMoreBtn && el) el.focus({ preventScroll: true }); cardMoreBtn.hidden = true }
-  if (!CARD.open || !G || !el || !cardMode()) { hideBtn(); return }
-  const L = cueLines(el), last = L.reduce((m, [, b]) => Math.max(m, b), 0) // more means words below the room, not a margin's pixels
-  const below = Math.max(0, last - el.scrollTop - el.clientHeight), more = below > 1, frac = more ? below / Math.max(1, last) : 0
-  const lift = CARD.cue && CARD.cue.lift; CARD.cue = { way: WAY, more, below: Math.round(below), frac, shown: false, lift, seam: G.seam || null, readBottom: null }
-  const add = (tag, at) => { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); gq.append(e); return e }
-  const sh = G.shape, foot = sh.foot, w = G.w, d = num('card-more-px', 12)
-  if (WAY === 'a') { // the point, a facet of its own: a kite whose lowest corner is the card's point, its two upper edges seams, a ridge to the point
-    if (!more) return hideBtn()
-    const kw = num('cue-a-w-px', 22), kh = num('cue-a-h-px', 12), cx = w / 2, ink = cueInk(num('cue-a-lift', 0.35))
-    const K = [[cx - kw, foot], [cx, foot - kh], [cx + kw, foot], [cx, foot + d]]
-    add('polygon', { class: 'cue-facet', points: polyPts(K), fill: `rgb(${ink.join(',')})` })
-    add('polyline', { class: 'cue-seam', points: polyPts([K[0], K[1], K[2]]), fill: 'none', stroke: '#0d0c0b', 'stroke-width': num('seam-px', 2.2), 'stroke-linejoin': 'miter' })
-    add('line', { class: 'cue-ridge', x1: cx, y1: foot - kh + 2, x2: cx, y2: foot + d, stroke: `rgba(${blend(GROUND, num('cue-a-ridge', 0.35), ink).map(v => Math.round(v)).join(',')},1)`, 'stroke-width': 1 })
-    Object.assign(cardMoreBtn.style, { left: cx - 22 + 'px', top: foot - num('cue-a-hit-up-px', 32) + 'px' }); cardMoreBtn.hidden = CARD.phase !== 'open'
-    CARD.cue.shown = true; CARD.cue.ink = ink; return }
-  hideBtn()
-  if (WAY === 'b') { // the rim holds what is below: lit from the point up both sides, as far as the fraction of the words still below
-    if (!more) return
-    const P = sh.poly, ink = cueInk(num('cue-b-lift', 0.2)), xh = sh.xh || 0
-    const right = [P[5], P[4], P[3], P[2], [w, Math.max(P[2][1], xh + 2)]], left = [P[5], P[6], P[7], P[8]]
-    const part = (Q, f) => { const L = Q.slice(1).map((p, i) => Math.hypot(p[0] - Q[i][0], p[1] - Q[i][1])), want = f * L.reduce((a, b) => a + b, 0), out = [Q[0]]; let acc = 0
-      for (let i = 0; i < L.length; i++) { if (acc + L[i] >= want) { const u = L[i] ? (want - acc) / L[i] : 0; out.push([Q[i][0] + (Q[i + 1][0] - Q[i][0]) * u, Q[i][1] + (Q[i + 1][1] - Q[i][1]) * u]); return out } out.push(Q[i + 1]); acc += L[i] } return out }
-    for (const Q of [right, left]) add('polyline', { class: 'cue-rim', points: polyPts(part(Q, frac)), fill: 'none', stroke: `rgb(${ink.join(',')})`, 'stroke-width': num('cue-b-px', 2.5) * 2, 'stroke-linejoin': 'miter', 'stroke-linecap': 'butt' })
-    CARD.cue.shown = true; CARD.cue.ink = ink; return }
-  if (WAY === 'c') { // a seam across the card where its room ends; beneath it the next line, through a lower facet
-    if (!more || !G.seam) return
-    const y = G.seam.y, ink = cueInk(num('cue-c-lift', 0.2)), gr = CARD.groundRgb || GROUND
-    add('polygon', { class: 'cue-veil', points: polyPts([[0, y], [w, y], [w, G.h + d], [0, G.h + d]]), fill: `rgba(${gr.join(',')},${num('cue-c-veil', 0.55)})` })
-    add('line', { class: 'cue-seam', x1: 0, y1: y, x2: w, y2: y, stroke: '#0d0c0b', 'stroke-width': num('seam-px', 2.2) })
-    add('line', { class: 'cue-edge', x1: 0, y1: y + num('seam-px', 2.2) / 2 + .6, x2: w, y2: y + num('seam-px', 2.2) / 2 + .6, stroke: `rgb(${ink.join(',')})`, 'stroke-width': num('cue-c-px', 1.4) })
-    CARD.cue.shown = true; CARD.cue.ink = ink; CARD.cue.readBottom = G.y + y; return }
-  // d: nothing at rest beyond the live pointed foot; the lift is in cueLift
-}
-let cueRaf = 0
-function cueStop() { if (cueRaf) cancelAnimationFrame(cueRaf); cueRaf = 0; if (CARD.cue && CARD.cue.lift && !CARD.cue.lift.done) CARD.cue.lift.done = 'stopped' }
-function cueLift() { // d: once, as the card settles, the words rise by the height of the hidden next line and settle back; then nothing moves
-  if (WAY !== 'd' || reduce() || !CARD.open || !CARD.el || !CARD.cue || CARD.cue.lift) return
-  const el = CARD.el, room = el.clientHeight, below = el.scrollHeight - room - el.scrollTop; if (below <= 2 || el.scrollTop > 0) return
-  const next = cueLines(el).find(([, b]) => b > room + .5); if (!next) return
-  const r = Math.min(below, Math.ceil(next[1] - room) + 2), ms = num('cue-d-ms', 900), t0 = performance.now(), L = CARD.cue.lift = { r, peak: 0, done: false, n: (HOME.cueLifts = (HOME.cueLifts || 0) + 1) }
-  const step = () => { if (CARD.el !== el || L.done) return; const u = HOME.cueClock != null ? clamp01(HOME.cueClock) : clamp01((performance.now() - t0) / ms)
-    const y = Math.round(r * Math.sin(Math.PI * (u < .4 ? io(u / .4) * .5 : .5 + io((u - .4) / .6) * .5))); el.scrollTop = y; L.peak = Math.max(L.peak, y)
-    if (u >= 1 && HOME.cueClock == null) { el.scrollTop = 0; L.done = true; cueRaf = 0; return } cueRaf = requestAnimationFrame(step) }
-  cueRaf = requestAnimationFrame(step) }
-function cuePage() { // a: one whole-line screenful on: the first line not wholly seen becomes the top, and the room ends on a whole line again
-  const el = CARD.el, G = CARD.geo; if (!el || !G || !CARD.open) return
-  cueStop(); el.style.removeProperty('padding-bottom'); cardEl.style.setProperty('--ci-b', G.bottom + 'px')
-  const room = el.clientHeight, st = el.scrollTop, L = cueLines(el), next = L.find(([, b]) => b > st + room + .5); if (!next) return
-  let top = Math.floor(next[0])
-  const fit = L.filter(([t, b]) => t >= top - .5 && b <= top + room).map(([, b]) => b).sort((a, b) => b - a)[0]
-  if (fit && L.some(([t, b]) => t >= top - .5 && b > top + room)) cardEl.style.setProperty('--ci-b', G.bottom + (room - Math.ceil(fit - top)) + 'px') // the room ends on a whole line
-  const max = el.scrollHeight - el.clientHeight; if (top > max) el.style.setProperty('padding-bottom', 6 + Math.ceil(top - max) + 'px', 'important') // the last screenful still starts on a whole line
-  el.scrollTo({ top, behavior: reduce() ? 'auto' : 'smooth' }); CARD.paged = (CARD.paged || 0) + 1 }
-cardMoreBtn.addEventListener('click', e => { e.stopPropagation(); cuePage() })
-cardEl.addEventListener('keydown', e => { if (WAY !== 'a' || !CARD.open || !CARD.el || e.target !== CARD.el) return
-  if (e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) { if (!(CARD.cue && CARD.cue.more)) return; e.preventDefault(); cuePage() } })
-cardEl.addEventListener('pointerdown', () => cueStop(), true); cardEl.addEventListener('wheel', () => cueStop(), { passive: true, capture: true })
+  if (G.more === more && G.drawn) return; G.more = more; G.drawn = true
+  const shape = cardShape(G.w, G.h, G.P, more); G.shape = shape; drawCut(shape, G.w, G.h)
+  if (CARD.phase === 'open') cardEl.style.clipPath = polyCss(shape.poly) }
 function cardPose(t) { // the card at t of its opening: 0 is the facet it came from, 1 the card (it turns over; under reduced motion it fades)
   const G = CARD.geo; if (!G) return; CARD.t = t; const e = io(clamp01(t)), way = G.way, s = cardEl.style
   const sx = G.shift[0] * (way === 'fade' ? (t > 0 ? 1 : 0) : e), sy = G.shift[1] * (way === 'fade' ? (t > 0 ? 1 : 0) : e)
@@ -1061,11 +990,10 @@ function cardRun(dir) { // one motion, its own clock (HOME.cardClock holds it st
     requestAnimationFrame(step) }
   cardPose(dir > 0 ? 0 : 1); requestAnimationFrame(step); return A.done }
 function cardSettle(A) { if (CARD.anim !== A) return; CARD.anim = null
-  if (A.dir > 0) { CARD.phase = 'open'; cardEl.style.transform = 'none'; cardEl.style.clipPath = polyCss(CARD.geo.shape.poly); cardSnap(); cardMore(); cueLift() } else cardGone()
+  if (A.dir > 0) { CARD.phase = 'open'; cardEl.style.transform = 'none'; cardEl.style.clipPath = polyCss(CARD.geo.shape.poly); cardSnap(); cardMore() } else cardGone()
   A.end() }
-function cardFinish() { const A = CARD.anim; if (!A) return; CARD.anim = null; if (A.dir > 0) { cardPose(1); CARD.phase = 'open'; cardSnap(); cardMore(); cueLift() } else cardGone(); A.end() }
+function cardFinish() { const A = CARD.anim; if (!A) return; CARD.anim = null; if (A.dir > 0) { cardPose(1); CARD.phase = 'open'; cardSnap(); cardMore() } else cardGone(); A.end() }
 function cardGone() { // closed: the words go home, the stone comes back to rest exactly as it was
-  cueStop(); if (CARD.el) CARD.el.style.removeProperty('padding-bottom'); cardMoreBtn.hidden = true; CARD.cue = null
   if (CARD.el && CARD.ph) { CARD.ph.replaceWith(CARD.el); CARD.el.removeAttribute('tabindex') }
   CARD.el = null; CARD.ph = null; CARD.geo = null; CARD.phase = null; CARD.kind = null; CARD.i = -1; CARD.shiftNow = [0, 0]
   cardEl.classList.remove('on', 'closing'); cardEl.setAttribute('aria-hidden', 'true'); for (const k of ['left', 'top', 'width', 'height', 'transform', 'clipPath', 'opacity', 'background']) cardEl.style[k] = ''
@@ -1124,16 +1052,17 @@ async function pressStart(pt) {
     to = best ? best.to : cur.fallback; word = best ? best.word : null }
   busy = true; at('entering'); HOME.expect = keyOf(to); HOME.word = word
   const p = pressing = { old: cur, pt, d: 0, gv: 0, t0: performance.now(), held: true, next: null }
-  p.ready = makeWorld({ ...to, word, from: { phrase: hd ? hd.phrase : null, title: cur.poem.title }, via: 'press' }, 'world', cur.trail).then(w => { p.next = w; return w })
-  if (reduce()) { const w = await p.ready; pressing = null; return calmTo(w) }
+  p.ready = makeWorld({ ...to, word, from: { phrase: hd ? hd.phrase : null, title: cur.poem.title }, via: 'press' }, 'world', cur.trail).then(w => { p.next = w; w.v.classList.add('coming'); return w }) // v4: the poem on its way in lies over this one and takes no touch until it lands, or a drag begun a moment into a press moved it, unseen, and not the page
+  if (reduce()) { const w = await p.ready; w.v.classList.remove('coming'); pressing = null; return calmTo(w) }
   const ms = num('press-ms', 1100)
   const step = () => { if (pressing !== p || !p.held) return; p.d = Math.min(1, (performance.now() - p.t0) / ms); if (p.d >= 1) giveWay(p); else requestAnimationFrame(step) }
   requestAnimationFrame(step) }
-async function pressUp() {
+async function pressUp(away) { // v4: away, the finger went off to move the page or the poem (or the browser took the touch for that): the press is withdrawn, never taken for a tap
   if (pressGo) await pressGo
+  if (away) { homeWin = -1; FX.press = -1 }
   if (homeWin >= 0) { const i = homeWin; homeWin = -1; FX.press = -1; return facetTap(i) }
   const p = pressing; if (!p || !p.held) return; p.held = false
-  if (performance.now() - p.t0 < num('press-tap-ms', 260)) { const from = p.d, ms = num('press-ms', 1100) * (1 - from), t0 = performance.now()
+  if (!away && performance.now() - p.t0 < num('press-tap-ms', 260)) { const from = p.d, ms = num('press-ms', 1100) * (1 - from), t0 = performance.now()
     await new Promise(r => { const f = () => { if (pressing !== p) return r(); p.d = from + (1 - from) * Math.min(1, (performance.now() - t0) / ms); if (p.d >= 1) r(); else requestAnimationFrame(f) }; requestAnimationFrame(f); setTimeout(r, ms + 400) })
     return giveWay(p) }
   const from = p.d, t0 = performance.now()
@@ -1143,7 +1072,7 @@ async function giveWay(p) { if (p.gave) return; p.gave = true; p.held = false; p
   await p.ready
   const ms = num('fall-ms', 900), t0 = performance.now()
   await new Promise(r => { const f = () => { const u = Math.min(1, (performance.now() - t0) / ms); p.gv = u * u; if (u >= 1) r(); else requestAnimationFrame(f) }; requestAnimationFrame(f); setTimeout(r, ms + 400) })
-  pressing = null; landed(p.next, p.old, num('arrive-delay-ms', 500)) }
+  pressing = null; p.next.v.classList.remove('coming'); landed(p.next, p.old, num('arrive-delay-ms', 500)) }
 let ends = null // the frames either side of the last crossing: the one on screen as it began, the first at rest after it
 function landed(next, old, delay) {
   if (next.breath0) next.breath0 = performance.now() + num('breath-delay-ms', 400) // a breath begun under the crossing starts again from still, never mid-swell
@@ -1240,8 +1169,20 @@ function touchFrame(w, now, dt) {
 app.addEventListener('pointerdown', e => {
   if (whyOpen) { if (!e.target.closest('#why,#where')) closeWhy(); return } // 34: the stone around the panel closes it
   if (e.button > 0 || e.target.closest('header,a,button') || !cur || cur.mode !== 'home' || busy) return
-  pressGo = pressStart([e.clientX, e.clientY]); try { app.setPointerCapture(e.pointerId) } catch {} })
-app.addEventListener('pointerup', () => pressUp()); app.addEventListener('pointercancel', () => { homeWin = -1; FX.press = -1; pressUp() })
+  pressAt = [e.clientX, e.clientY]; pressNow = pressAt; try { app.setPointerCapture(e.pointerId) } catch {}
+  if (e.pointerType !== 'touch') { pressGo = pressStart(pressAt); return }
+  pressWait = setTimeout(() => { pressWait = 0; if (pressAt && !strayed()) pressGo = pressStart(pressAt) }, num('press-wait-ms', 180)) })
+// v4: the page moves under a finger now (and a long poem within itself), so a touch that travels is a drag, not a press: let go after 12px, or
+// taken over by the browser to scroll (pointercancel), it withdraws. Before, a drag begun on the poem was a quick tap and crossed to another poem.
+// And a finger's press begins only once it has stayed put for press-wait-ms: begun at once, every scroll opened with the stone giving and the
+// date going out for half a second ("why does the date change as I scroll"). A tap shorter than the wait is still a tap; a mouse presses at once.
+let pressAt = null, pressNow = null, pressWait = 0
+const strayed = () => !!pressAt && Math.hypot(pressNow[0] - pressAt[0], pressNow[1] - pressAt[1]) > 12
+app.addEventListener('pointermove', e => { if (pressAt) pressNow = [e.clientX, e.clientY] })
+app.addEventListener('pointerup', e => { if (pressAt) pressNow = [e.clientX, e.clientY]; const away = strayed(), a = pressAt; pressAt = null
+  if (pressWait) { clearTimeout(pressWait); pressWait = 0; if (away || !a) return; pressGo = pressStart(a) } // let go inside the wait: a tap, if it stayed put
+  pressUp(away) })
+app.addEventListener('pointercancel', () => { pressAt = null; if (pressWait) { clearTimeout(pressWait); pressWait = 0; return } pressUp(true) })
 app.addEventListener('click', e => { // doors are links for keys and for reading; a pointer is routed on its way up, below
   const a = e.target.closest('.verse .door'); if (!a) return
   e.preventDefault(); if (e.detail !== 0 || busy || !cur || cur.mode !== 'world') return // mid-way, a second touch goes nowhere
@@ -1270,14 +1211,14 @@ addEventListener('pointermove', e => {
 addEventListener('keydown', e => {
   if (whyOpen) { if (e.key === 'Escape') { e.preventDefault(); closeWhy() } return }
   if (document.body.dataset.at === 'about' && e.key === 'Escape') return history.back()
-  if (!cur || cur.mode !== 'home' || busy || e.target.closest?.('a,button,input')) return
+  if (!cur || cur.mode !== 'home' || busy || scrollY > 4 || e.target.closest?.('a,button,input')) return // 47: only at the page's top
   if (['Enter', ' '].includes(e.key)) { e.preventDefault(); (pressGo = pressStart([W / 2, H / 2])).then(() => pressUp()) } })
 addEventListener('popstate', () => { if (document.body.dataset.at === 'about') return yearsBack(); location.reload() })
 
 /* ---------- what tools/test_home.mjs reads ---------- */
 const lum = (d, k) => (d[k] * .2126 + d[k + 1] * .7152 + d[k + 2] * .0722) / 255
 const k2 = to => to.poem + '~' + to.photo.replace('/photos/', '')
-window.HOME = { expect: null, word: null, trail: [], dry: false, still: false, clock: null, crossing: null, years: YEARS,
+window.HOME = { get ctx() { return ctx }, /* 47: the day's data, for work.js */ expect: null, word: null, trail: [], dry: false, still: false, clock: null, crossing: null, years: YEARS,
   get ledger() { return ledger }, get ends() { return ends },
   async step(t) { HOME.clock = t; for (let k = 0; k < 6; k++) { await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); if (ledger.t === Math.min(1, Math.max(0, t)) || !crossing) break } return { t: ledger.t, x: ledger.x, list: ledger.list } },
   get last() { return FX.last }, get seq() { return FX.seq },
@@ -1309,7 +1250,7 @@ window.HOME = { expect: null, word: null, trail: [], dry: false, still: false, c
     FX.win.t0 = performance.now() - num('win-hold-ms', 3600) / 2; if (FX.glimpse) FX.glimpse.t0 = FX.win.t0; if (FX.win.card) cardFinish(); else backEl.style.opacity = 1
     return { i, k, t: s.t, text: (FX.win.card ? pieceEl : backEl).textContent } },
   hideWin() { hideWin() },
-  tapPoint(i) { return cur ? touchAt(cur, i) : null },
+  tapPoint(i) { return cur ? touchAt(cur, i, { all: true }) : null }, // v4: clear of every door line's row, at home too (there a press on a door's row walks through it, and the larger poem has larger rows)
   async rest() { // every facet, as drawn now, against this photograph and against the one it leads to: the closer must be this one (pixels, not code)
     const w = cur, P = planOf(w), st = g.getImageData(0, 0, cv.width, cv.height).data, own = w.img.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, other = {}
     const foreign = async p => { const src = p && p.to && photoBy(p.to.photo) ? p.to.photo : (w.doors[0] ? w.doors[0].to.photo.src : data.photos.find(q => q.src !== w.photo.src).src)
@@ -1390,16 +1331,15 @@ Object.defineProperty(HOME, 'card', { get() { const G = CARD.geo, el = CARD.el
     rect: G ? [G.x, G.y, G.w, G.h] : null, poly: G ? G.shape.poly.map(([x, y]) => [G.x + x, G.y + y]) : null, xf: G ? G.shape.xf.map(([x, y]) => [G.x + x, G.y + y]) : null, shift: CARD.shiftNow || [0, 0],
     more: G ? !!G.more : null, scroll: el ? { top: el.scrollTop, height: el.scrollHeight, client: el.clientHeight, width: el.scrollWidth, cw: el.clientWidth } : null,
     focusIn: cardEl.contains(document.activeElement), el: el ? el.id : null, transform: cardEl.style.transform || 'none', opacity: +(cardEl.style.opacity || 1), on: cardEl.classList.contains('on'),
-    appShift: cv.style.transform || '', ground: cardEl.style.background || '', cue: CARD.cue ? { ...CARD.cue } : null, paged: CARD.paged || 0, way: WAY } } })
+    appShift: cv.style.transform || '', ground: cardEl.style.background || '' } } })
 HOME.cardPoint = () => { // a place a finger can land on the open card's facet, beside the card, on screen
   if (!CARD.open || !CARD.geo || CARD.i < 0 || !cur) return null; const G = CARD.geo, [sx, sy] = CARD.shiftNow || [0, 0]
   const pt = touchAt(cur, CARD.i, { all: true, avoid: [[G.x - sx - 10, G.y - sy - 10, G.x + G.w - sx + 10, G.y + G.h - sy + 10]] })
   if (!pt) return null; const X = pt[0] + sx, Y = pt[1] + sy; return X > 2 && Y > 2 && X < W - 2 && Y < H - 2 ? [X, Y] : null }
 HOME.lamp = (x, y) => { Lx = Tx = x; Ly = Ty = y; lastMove = performance.now() + 1e9; if (cur) cur.dirty = true } // the light held still, for comparing frames
 HOME.finishCard = () => cardFinish()
-HOME.cardResnap = () => { if (CARD.el) { cueStop(); CARD.el.scrollTop = 0; cardSnap(); if (CARD.geo) CARD.geo.drawn = false; cardMore() } } // 44: the card back at its start, as it opened (for the check)
 HOME.cardTexts = () => { // every text in the open card: where it shows (inside the card's scroller), its ink, its size, and whether it is body text
-  const el = CARD.el; if (!el) return []; const r0 = el.getBoundingClientRect(), rb = CARD.cue && CARD.cue.readBottom, sr = { left: r0.left, top: r0.top, right: r0.right, bottom: rb ? Math.min(r0.bottom, rb) : r0.bottom }, out = [], kind = CARD.kind // 44 c: the words read are those above the seam
+  const el = CARD.el; if (!el) return []; const sr = el.getBoundingClientRect(), out = [], kind = CARD.kind
   const zoomOf = e => { let z = 1; for (let q = e; q && q.nodeType === 1; q = q.parentElement) z *= parseFloat(getComputedStyle(q).zoom) || 1; return z }
   const baseOf = kind === 'chain' ? parseFloat(getComputedStyle(el.querySelector('.why-body') || el).fontSize) : 0
   const isBody = p => kind === 'piece' ? !!p.closest('.say, .named, .lines') : kind === 'idea' ? !!p.closest('p.here, .gen p') : !!p.closest('.k-say, .b-big, .b-q, .b-e, .b-name, .b-read, .b-dp, .b-ev, .t-q, .y-st') || parseFloat(getComputedStyle(p).fontSize) === baseOf
@@ -1433,4 +1373,3 @@ document.body.dataset.ready = 'yes'
 // after the first screen: what the facets deal from, then the chain behind the line
 requestAnimationFrame(() => setTimeout(() => segReady().then(() => { if (cur && !busy) { cur.plan = null; planOf(cur) } }), 0))
 setTimeout(() => hereReady(), num('why-idle-ms', 4000)) // and what an idea's facet says of this world, which reads that chain's model
-document.addEventListener('s37:tune', () => { if (cur) { cur.fixed = null; cur.plan = null; rebuild() } if (CARD.open && CARD.geo) { CARD.geo.drawn = false; cardSnap(); cardMore() } }) // ?tune on localhost: a dial moved, the world made again

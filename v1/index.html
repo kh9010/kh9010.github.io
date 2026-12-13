@@ -167,6 +167,8 @@
   line-height: 1;
   letter-spacing: .02em;
 }
+/* on a phone the nav is one row along the foot (style.css): the tab sits just above it, not over it */
+@media (max-width: 768px) { .vswitch { bottom: 66px; } }
 .vswitch a { color: #787266; text-decoration: none; }
 .vswitch a:hover { color: #1a1a1a; }
 .vswitch .vswitch-here { color: #1a1a1a; font-weight: 500; }
@@ -329,7 +331,8 @@
     <script src="/poem-whisper.js"></script>
 
 <div class="vswitch" role="navigation" aria-label="Site version">
-  <a href="/">v3</a>
+  <a href="/">v4</a>
+  <a href="/v3/">v3</a>
   <a href="/v2/">v2</a>
   <span class="vswitch-here" aria-current="page">v1</span>
 </div>

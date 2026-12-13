@@ -932,6 +932,564 @@
         "wind_kmh": 12.0,
         "cloud_pct": 29
       }
+    },
+    "2026-11-12": {
+      "poem": "in-my-heart-something-called-to-the-rain",
+      "photo": "/photos/kodagu-india-033e7e3b.jpg",
+      "place": "New York, NY",
+      "why": {
+        "light": 0.0,
+        "warmth": 0.5914285714285714,
+        "wet": 1.0,
+        "stillness": 0.38749999999999996,
+        "season": 0.10637000890415388,
+        "inside": 0.2957142857142857,
+        "mood": 0.5,
+        "weather_code": 63,
+        "tmax": 15.7,
+        "wind_kmh": 24.5,
+        "cloud_pct": 83
+      }
+    },
+    "2026-11-13": {
+      "poem": "i-listen",
+      "photo": "/photos/kodagu-india-346cc700.jpg",
+      "place": "New York, NY",
+      "why": {
+        "light": 0.0,
+        "warmth": 0.3914285714285714,
+        "wet": 0.6,
+        "stillness": 0.4375,
+        "season": 0.10112482147700341,
+        "inside": 0.3957142857142857,
+        "mood": 0.5,
+        "weather_code": 71,
+        "tmax": 8.7,
+        "wind_kmh": 22.5,
+        "cloud_pct": 100
+      }
+    },
+    "2026-11-14": {
+      "poem": "thrum-thrum",
+      "photo": "/photos/washington-dc-c631b9f2.jpg",
+      "place": "New York, NY",
+      "why": {
+        "light": 0.029737319017634,
+        "warmth": 0.34,
+        "wet": 0.0,
+        "stillness": 0.48750000000000004,
+        "season": 0.09599766763246231,
+        "inside": 0.67,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 6.9,
+        "wind_kmh": 20.5,
+        "cloud_pct": 74
+      }
+    },
+    "2026-11-15": {
+      "poem": "kashmir",
+      "photo": "/photos/mariposa-grove-yosemite-e6c620bb.jpg",
+      "place": "New York, NY",
+      "why": {
+        "light": 0.6354436337961873,
+        "warmth": 0.45142857142857146,
+        "wet": 0.0,
+        "stillness": 0.5025000000000001,
+        "season": 0.09099006457784126,
+        "inside": 0.7257142857142858,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 10.8,
+        "wind_kmh": 19.9,
+        "cloud_pct": 21
+      }
+    },
+    "2026-11-16": {
+      "poem": "i-left-my-heart-at-home-today",
+      "photo": "/photos/mount-rainier-national-park-washington-ddab98b6.jpg",
+      "place": "New York, NY",
+      "why": {
+        "light": 0.6375338795285846,
+        "warmth": 0.5428571428571428,
+        "wet": 0.0,
+        "stillness": 0.545,
+        "season": 0.08610349414344892,
+        "inside": 0.7714285714285714,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 14.0,
+        "wind_kmh": 18.2,
+        "cloud_pct": 14
+      }
+    },
+    "2026-11-17": {
+      "poem": "a-wedding-toast",
+      "photo": "/photos/papel-picado.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.6689298955677844,
+        "warmth": 0.962857142857143,
+        "wet": 0.0,
+        "stillness": 1.0,
+        "season": 0.08133940234409393,
+        "inside": 0.9814285714285715,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 28.7,
+        "wind_kmh": 11.4,
+        "cloud_pct": 79
+      }
+    },
+    "2026-11-18": {
+      "poem": "not-in-my-life",
+      "photo": "/photos/berlin-street.jpg",
+      "place": null,
+      "why": {
+        "light": 0.9165615025498232,
+        "warmth": 0.6685714285714285,
+        "wet": 0.0,
+        "stillness": 1.0,
+        "season": 0.07669919895118665,
+        "inside": 0.8342857142857143,
+        "mood": 0.5,
+        "weather_code": 0,
+        "tmax": 18.4,
+        "wind_kmh": 9.3,
+        "cloud_pct": 0
+      }
+    },
+    "2026-11-20": {
+      "poem": "a-conversation-among-birds",
+      "photo": "/photos/provincetown-massachusetts-eee28b60.jpg",
+      "place": null,
+      "why": {
+        "light": 0.6446985906172477,
+        "warmth": 0.7114285714285714,
+        "wet": 0.0,
+        "stillness": 1.0,
+        "season": 0.06779591276116759,
+        "inside": 0.8557142857142856,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 19.9,
+        "wind_kmh": 9.7,
+        "cloud_pct": 31
+      }
+    },
+    "2026-11-21": {
+      "poem": "time-in-a-fig-grove",
+      "photo": "/photos/taco-cart.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.6705217636560755,
+        "warmth": 0.962857142857143,
+        "wet": 0.0,
+        "stillness": 1.0,
+        "season": 0.06353546458967946,
+        "inside": 0.9814285714285715,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 28.7,
+        "wind_kmh": 8.9,
+        "cloud_pct": 35
+      }
+    },
+    "2026-11-22": {
+      "poem": "when-i-laugh",
+      "photo": "/photos/kodagu-india-68c68cb1.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.5489602069202387,
+        "warmth": 0.9685714285714285,
+        "wet": 0.4,
+        "stillness": 1.0,
+        "season": 0.05940417329625852,
+        "inside": 0.7842857142857143,
+        "mood": 0.5,
+        "weather_code": 45,
+        "tmax": 28.9,
+        "wind_kmh": 10.9,
+        "cloud_pct": 54
+      }
+    },
+    "2026-11-23": {
+      "poem": "guadalajara",
+      "photo": "/photos/reed-corridor.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.6713724092097182,
+        "warmth": 0.9942857142857142,
+        "wet": 0.0,
+        "stillness": 0.9775,
+        "season": 0.055403261396464454,
+        "inside": 0.9971428571428571,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 29.8,
+        "wind_kmh": 12.9,
+        "cloud_pct": 29
+      }
+    },
+    "2026-11-24": {
+      "poem": "when-you-watch-the-whales-from-shore",
+      "photo": "/photos/puako-hawaii-98409f6b.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.7062076817544336,
+        "warmth": 0.9457142857142857,
+        "wet": 0.54,
+        "stillness": 0.9950000000000001,
+        "season": 0.051533912824496764,
+        "inside": 0.7028571428571428,
+        "mood": 0.5,
+        "weather_code": 80,
+        "tmax": 28.1,
+        "wind_kmh": 12.2,
+        "cloud_pct": 83
+      }
+    },
+    "2026-11-25": {
+      "poem": "these-water-nymphs",
+      "photo": "/photos/kodagu-india-124b384b.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.4386661118458607,
+        "warmth": 0.9085714285714286,
+        "wet": 0.9400000000000001,
+        "stillness": 0.9875,
+        "season": 0.04779727258284994,
+        "inside": 0.4842857142857142,
+        "mood": 0.5,
+        "weather_code": 95,
+        "tmax": 26.8,
+        "wind_kmh": 12.5,
+        "cloud_pct": 93
+      }
+    },
+    "2026-11-26": {
+      "poem": "hey-you-tree-there",
+      "photo": "/photos/beach-solitude.jpg",
+      "place": "Male, Maldives",
+      "why": {
+        "light": 0.9720836308148894,
+        "warmth": 0.9885714285714287,
+        "wet": 0.58,
+        "stillness": 0.9125000000000001,
+        "season": 0.044194446403488075,
+        "inside": 0.7042857142857144,
+        "mood": 0.5,
+        "weather_code": 53,
+        "tmax": 29.6,
+        "wind_kmh": 15.5,
+        "cloud_pct": 46
+      }
+    },
+    "2026-11-27": {
+      "poem": "to-be-alone",
+      "photo": "/photos/scooter-beach.jpg",
+      "place": "Male, Maldives",
+      "why": {
+        "light": 0.989923871899063,
+        "warmth": 0.9657142857142856,
+        "wet": 0.6,
+        "stillness": 0.9325000000000001,
+        "season": 0.04072650042064174,
+        "inside": 0.6828571428571428,
+        "mood": 0.5,
+        "weather_code": 80,
+        "tmax": 28.8,
+        "wind_kmh": 14.7,
+        "cloud_pct": 59
+      }
+    },
+    "2026-11-28": {
+      "poem": "have-you-ever-seen",
+      "photo": "/photos/kaanapali-maui-2be2cfcb.jpg",
+      "place": "Male, Maldives",
+      "why": {
+        "light": 0.9632817361162004,
+        "warmth": 0.9600000000000001,
+        "wet": 1.0,
+        "stillness": 0.8225,
+        "season": 0.037394460855321,
+        "inside": 0.48,
+        "mood": 0.5,
+        "weather_code": 81,
+        "tmax": 28.6,
+        "wind_kmh": 19.1,
+        "cloud_pct": 63
+      }
+    },
+    "2026-11-29": {
+      "poem": "today-birds",
+      "photo": "/photos/diamante-valley-costa-rica-3092189d.jpg",
+      "place": "Male, Maldives",
+      "why": {
+        "light": 0.982987627514011,
+        "warmth": 0.9571428571428572,
+        "wet": 1.0,
+        "stillness": 0.7,
+        "season": 0.034199313711640644,
+        "inside": 0.47857142857142865,
+        "mood": 0.5,
+        "weather_code": 81,
+        "tmax": 28.5,
+        "wind_kmh": 24.0,
+        "cloud_pct": 49
+      }
+    },
+    "2026-11-30": {
+      "poem": "wedding-poem",
+      "photo": "/photos/beach-boardwalk.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.6740382917943862,
+        "warmth": 0.8942857142857144,
+        "wet": 0.0,
+        "stillness": 1.0,
+        "season": 0.031142004485045338,
+        "inside": 0.9471428571428572,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 26.3,
+        "wind_kmh": 11.2,
+        "cloud_pct": 65
+      }
+    },
+    "2026-12-01": {
+      "poem": "today-i-saw-a-man-on-a-leash",
+      "photo": "/photos/mexico-city-mexico-6eb743ec.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.6743624756693084,
+        "warmth": 0.937142857142857,
+        "wet": 0.0,
+        "stillness": 0.9650000000000001,
+        "season": 0.028223437882522795,
+        "inside": 0.9685714285714285,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 27.8,
+        "wind_kmh": 13.4,
+        "cloud_pct": 17
+      }
+    },
+    "2026-12-02": {
+      "poem": "its-funny",
+      "photo": "/photos/provincetown-massachusetts-4c281798.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.873597337887016,
+        "warmth": 0.9542857142857143,
+        "wet": 0.35,
+        "stillness": 0.9325000000000001,
+        "season": 0.025444477554885825,
+        "inside": 0.8021428571428572,
+        "mood": 0.5,
+        "weather_code": 53,
+        "tmax": 28.4,
+        "wind_kmh": 14.7,
+        "cloud_pct": 85
+      }
+    },
+    "2026-12-03": {
+      "poem": "late-why-so-late",
+      "photo": "/photos/night-market.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.5584052348631797,
+        "warmth": 0.9514285714285714,
+        "wet": 0.0,
+        "stillness": 0.8674999999999999,
+        "season": 0.0228059458412046,
+        "inside": 0.9757142857142858,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 28.3,
+        "wind_kmh": 17.3,
+        "cloud_pct": 68
+      }
+    },
+    "2026-12-04": {
+      "poem": "ariel",
+      "photo": "/photos/paro-bhutan-6f8bbbbf.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.6677248407866746,
+        "warmth": 0.9571428571428572,
+        "wet": 0.0,
+        "stillness": 0.97,
+        "season": 0.020308623525462866,
+        "inside": 0.9785714285714286,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 28.5,
+        "wind_kmh": 13.2,
+        "cloud_pct": 66
+      }
+    },
+    "2026-12-05": {
+      "poem": "sit-let-us-listen",
+      "photo": "/photos/kitchen-night.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.6595086437341732,
+        "warmth": 0.962857142857143,
+        "wet": 0.0,
+        "stillness": 1.0,
+        "season": 0.017953249605512256,
+        "inside": 0.9814285714285715,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 28.7,
+        "wind_kmh": 10.9,
+        "cloud_pct": 98
+      }
+    },
+    "2026-12-06": {
+      "poem": "the-sun-kissed-the-mountains",
+      "photo": "/photos/fire-island-new-york-72585dde.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.6600918614374559,
+        "warmth": 0.9457142857142857,
+        "wet": 0.0,
+        "stillness": 1.0,
+        "season": 0.01574052107438978,
+        "inside": 0.9728571428571429,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 28.1,
+        "wind_kmh": 10.6,
+        "cloud_pct": 76
+      }
+    },
+    "2026-12-07": {
+      "poem": "hark-my-love",
+      "photo": "/photos/mariposa-grove-yosemite-7455e25e.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.6729347564181732,
+        "warmth": 0.9485714285714286,
+        "wet": 0.0,
+        "stillness": 1.0,
+        "season": 0.013671092714067301,
+        "inside": 0.9742857142857143,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 28.2,
+        "wind_kmh": 11.7,
+        "cloud_pct": 29
+      }
+    },
+    "2026-12-08": {
+      "poem": "sometimes-curious-feel",
+      "photo": "/photos/honshu-japan-0d03d128.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.64789141592182,
+        "warmth": 0.9971428571428571,
+        "wet": 0.0,
+        "stillness": 1.0,
+        "season": 0.01174557690169048,
+        "inside": 0.9985714285714286,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 29.9,
+        "wind_kmh": 11.9,
+        "cloud_pct": 82
+      }
+    },
+    "2026-12-09": {
+      "poem": "mama",
+      "photo": "/photos/bar-harbor-maine-bb0a8fe5.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.6722884309968342,
+        "warmth": 0.9828571428571428,
+        "wet": 0.0,
+        "stillness": 0.925,
+        "season": 0.009964543428366723,
+        "inside": 0.9914285714285713,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 29.4,
+        "wind_kmh": 15.0,
+        "cloud_pct": 62
+      }
+    },
+    "2026-12-10": {
+      "poem": "delicate-pieces-before-the-end",
+      "photo": "/photos/hawaii-landscape.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.6719327383606982,
+        "warmth": 0.9799999999999999,
+        "wet": 0.0,
+        "stillness": 0.9299999999999999,
+        "season": 0.008328519330554895,
+        "inside": 0.99,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 29.3,
+        "wind_kmh": 14.8,
+        "cloud_pct": 70
+      }
+    },
+    "2026-12-11": {
+      "poem": "xoxo",
+      "photo": "/photos/roppongi-tokyo-a5f50e72.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.6715550662492424,
+        "warmth": 0.9857142857142858,
+        "wet": 0.0,
+        "stillness": 0.9850000000000001,
+        "season": 0.006837988734106681,
+        "inside": 0.9928571428571429,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 29.5,
+        "wind_kmh": 12.6,
+        "cloud_pct": 59
+      }
+    },
+    "2026-12-12": {
+      "poem": "i-will-always-be-a-poet",
+      "photo": "/photos/paro-bhutan-08988839.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.6711569745561186,
+        "warmth": 0.9828571428571428,
+        "wet": 0.0,
+        "stillness": 1.0,
+        "season": 0.005493392711005851,
+        "inside": 0.9914285714285713,
+        "mood": 0.5,
+        "weather_code": 3,
+        "tmax": 29.4,
+        "wind_kmh": 10.7,
+        "cloud_pct": 43
+      }
+    },
+    "2026-12-13": {
+      "poem": "when-you-were-young",
+      "photo": "/photos/casper-wyoming-cce8cbde.jpg",
+      "place": "Bangalore, India",
+      "why": {
+        "light": 0.6707400138846346,
+        "warmth": 1.0,
+        "wet": 0.4,
+        "stillness": 0.9950000000000001,
+        "season": 0.004295129148848109,
+        "inside": 0.8,
+        "mood": 0.5,
+        "weather_code": 45,
+        "tmax": 30.6,
+        "wind_kmh": 12.2,
+        "cloud_pct": 77
+      }
     }
   }
 }
