@@ -1,15 +1,15 @@
 {
- "key": "2026-12-13 today-i-write-about-red /photos/restaurant-night.jpg | We're in Bangalore and it's overcast.",
+ "key": "2026-12-14 the-mist /photos/beach-boardwalk.jpg",
  "look": 2,
- "date": "2026-12-13",
- "poem": "today-i-write-about-red",
- "title": "Today I Write About Red",
- "photo": "/photos/restaurant-night.jpg",
- "place": "Kerala",
- "how": "live",
- "where": "We're in Bangalore and it's overcast.",
+ "date": "2026-12-14",
+ "poem": "the-mist",
+ "title": "The Mist",
+ "photo": "/photos/beach-boardwalk.jpg",
+ "place": "Fire Island, New York",
+ "how": "hash",
+ "where": "",
  "lines": [
-  "(not Blue a color so close so dear to near heart I am not sure who I was before I met you)"
+  "In the morning you can listen to the mist. It dies as it burns, little by little, slow by slow."
  ],
- "made": "2026-12-13T05:18:25.295Z"
+ "made": "2026-12-14T23:41:45.113Z"
 }
