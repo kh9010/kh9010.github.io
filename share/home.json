@@ -1,15 +1,18 @@
 {
- "key": "2026-12-13 today-i-write-about-red /photos/restaurant-night.jpg | We're in Bangalore and it's overcast.",
+ "key": "2026-12-13 london /photos/restaurant-night.jpg | We're in Bangalore and it's foggy.",
  "look": 2,
  "date": "2026-12-13",
- "poem": "today-i-write-about-red",
- "title": "Today I Write About Red",
+ "poem": "london",
+ "title": "London",
  "photo": "/photos/restaurant-night.jpg",
  "place": "Kerala",
  "how": "live",
- "where": "We're in Bangalore and it's overcast.",
+ "where": "We're in Bangalore and it's foggy.",
  "lines": [
-  "(not Blue a color so close so dear to near heart I am not sure who I was before I met you)"
+  "There’s a coldness in the air",
+  "I, me, mine! does not remember,",
+  "From this place",
+  "In that time,"
  ],
- "made": "2026-12-13T05:18:25.295Z"
+ "made": "2026-12-14T01:48:57.664Z"
 }
