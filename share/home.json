@@ -1,15 +1,18 @@
 {
- "key": "2026-12-13 today-i-write-about-red /photos/restaurant-night.jpg | We're in Bangalore and it's overcast.",
+ "key": "2026-12-15 california /photos/kodagu-india-346cc700.jpg | We're in Bangalore and it's mostly clear.",
  "look": 2,
- "date": "2026-12-13",
- "poem": "today-i-write-about-red",
- "title": "Today I Write About Red",
- "photo": "/photos/restaurant-night.jpg",
- "place": "Kerala",
+ "date": "2026-12-15",
+ "poem": "california",
+ "title": "California",
+ "photo": "/photos/kodagu-india-346cc700.jpg",
+ "place": "Kodagu, India",
  "how": "live",
- "where": "We're in Bangalore and it's overcast.",
+ "where": "We're in Bangalore and it's mostly clear.",
  "lines": [
-  "(not Blue a color so close so dear to near heart I am not sure who I was before I met you)"
+  "There is a strange haze over the valley",
+  "It reminds me of home",
+  "Where the haze creeps where it should not be",
+  "And the valley sings and laughs"
  ],
- "made": "2026-12-13T05:18:25.295Z"
+ "made": "2026-12-15T09:43:29.517Z"
 }
