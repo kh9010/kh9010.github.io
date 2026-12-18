@@ -1,18 +1,15 @@
 {
- "key": "2026-12-18 sometimes-quaver /photos/kodagu-india-346cc700.jpg | We're in Bangalore and it's mostly clear.",
+ "key": "2026-12-13 today-i-write-about-red /photos/restaurant-night.jpg | We're in Bangalore and it's overcast.",
  "look": 2,
- "date": "2026-12-18",
- "poem": "sometimes-quaver",
- "title": "sometimes, the whole field a'quaver",
- "photo": "/photos/kodagu-india-346cc700.jpg",
- "place": "Kodagu, India",
+ "date": "2026-12-13",
+ "poem": "today-i-write-about-red",
+ "title": "Today I Write About Red",
+ "photo": "/photos/restaurant-night.jpg",
+ "place": "Kerala",
  "how": "live",
- "where": "We're in Bangalore and it's mostly clear.",
+ "where": "We're in Bangalore and it's overcast.",
  "lines": [
-  "Sometimes to watch the whole field a'quaver",
-  "Is to see leaves dancing a tiny dance",
-  "Feet so fast a'flutter",
-  "It's double time"
+  "(not Blue a color so close so dear to near heart I am not sure who I was before I met you)"
  ],
- "made": "2026-12-18T11:38:29.646Z"
+ "made": "2026-12-13T05:18:25.295Z"
 }
