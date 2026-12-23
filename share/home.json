@@ -1,15 +1,18 @@
 {
- "key": "2026-12-13 today-i-write-about-red /photos/restaurant-night.jpg | We're in Bangalore and it's overcast.",
+ "key": "2026-12-23 have-you-watched-creepers-creep /photos/mount-rainier-national-park-washington-d72b8203.jpg",
  "look": 2,
- "date": "2026-12-13",
- "poem": "today-i-write-about-red",
- "title": "Today I Write About Red",
- "photo": "/photos/restaurant-night.jpg",
- "place": "Kerala",
- "how": "live",
- "where": "We're in Bangalore and it's overcast.",
+ "date": "2026-12-23",
+ "poem": "have-you-watched-creepers-creep",
+ "title": "Have you watched creepers creep",
+ "photo": "/photos/mount-rainier-national-park-washington-d72b8203.jpg",
+ "place": "Mount Rainier National Park, Washington",
+ "how": "hash",
+ "where": "",
  "lines": [
-  "(not Blue a color so close so dear to near heart I am not sure who I was before I met you)"
+  "Come watch creepers creep",
+  "See this dedication!",
+  "Trials and tribulations bear witness",
+  "Traversing hills"
  ],
- "made": "2026-12-13T05:18:25.295Z"
+ "made": "2026-12-23T20:40:05.972Z"
 }
