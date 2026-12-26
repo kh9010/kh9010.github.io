@@ -1,15 +1,18 @@
 {
- "key": "2026-12-13 today-i-write-about-red /photos/restaurant-night.jpg | We're in Bangalore and it's overcast.",
+ "key": "2026-12-26 i-saw-something-beautiful-today /photos/kodagu-india-346cc700.jpg | We're in Bangalore and it's clear.",
  "look": 2,
- "date": "2026-12-13",
- "poem": "today-i-write-about-red",
- "title": "Today I Write About Red",
- "photo": "/photos/restaurant-night.jpg",
- "place": "Kerala",
+ "date": "2026-12-26",
+ "poem": "i-saw-something-beautiful-today",
+ "title": "I saw something beautiful today",
+ "photo": "/photos/kodagu-india-346cc700.jpg",
+ "place": "Kodagu, India",
  "how": "live",
- "where": "We're in Bangalore and it's overcast.",
+ "where": "We're in Bangalore and it's clear.",
  "lines": [
-  "(not Blue a color so close so dear to near heart I am not sure who I was before I met you)"
+  "It gives me shivers to think of it",
+  "For to let yourself see beauty",
+  "Is a special gift",
+  "Not to be taken"
  ],
- "made": "2026-12-13T05:18:25.295Z"
+ "made": "2026-12-26T09:38:55.353Z"
 }
