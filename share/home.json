@@ -1,15 +1,18 @@
 {
- "key": "2026-12-13 today-i-write-about-red /photos/restaurant-night.jpg | We're in Bangalore and it's overcast.",
+ "key": "2026-12-25 sometimes-quaver /photos/berlin-street.jpg | We're in Bangalore and it's clear.",
  "look": 2,
- "date": "2026-12-13",
- "poem": "today-i-write-about-red",
- "title": "Today I Write About Red",
- "photo": "/photos/restaurant-night.jpg",
- "place": "Kerala",
+ "date": "2026-12-25",
+ "poem": "sometimes-quaver",
+ "title": "sometimes, the whole field a'quaver",
+ "photo": "/photos/berlin-street.jpg",
+ "place": "Berlin",
  "how": "live",
- "where": "We're in Bangalore and it's overcast.",
+ "where": "We're in Bangalore and it's clear.",
  "lines": [
-  "(not Blue a color so close so dear to near heart I am not sure who I was before I met you)"
+  "Sometimes to watch the whole field a'quaver",
+  "Is to see leaves dancing a tiny dance",
+  "Feet so fast a'flutter",
+  "It's double time"
  ],
- "made": "2026-12-13T05:18:25.295Z"
+ "made": "2026-12-26T03:14:35.035Z"
 }
