@@ -1,15 +1,17 @@
 {
- "key": "2026-12-13 today-i-write-about-red /photos/restaurant-night.jpg | We're in Bangalore and it's overcast.",
+ "key": "2027-01-01 oh-that-again /photos/beach-boardwalk.jpg | We're in Bangalore and it's clear.",
  "look": 2,
- "date": "2026-12-13",
- "poem": "today-i-write-about-red",
- "title": "Today I Write About Red",
- "photo": "/photos/restaurant-night.jpg",
- "place": "Kerala",
+ "date": "2027-01-01",
+ "poem": "oh-that-again",
+ "title": "Oh that again I might see such beauty in my life",
+ "photo": "/photos/beach-boardwalk.jpg",
+ "place": "Fire Island, New York",
  "how": "live",
- "where": "We're in Bangalore and it's overcast.",
+ "where": "We're in Bangalore and it's clear.",
  "lines": [
-  "(not Blue a color so close so dear to near heart I am not sure who I was before I met you)"
+  "As a single flower",
+  "Opened and yet unmarked",
+  "Ungrieved by the world"
  ],
- "made": "2026-12-13T05:18:25.295Z"
+ "made": "2027-01-02T04:38:35.115Z"
 }
